@@ -1,0 +1,28 @@
+name: Bug report
+description: Something did not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations: {required: true}
+  - type: input
+    attributes:
+      label: iPhone and iOS version
+      placeholder: iPhone 16, iOS 27.0
+    validations: {required: true}
+  - type: input
+    attributes:
+      label: Band and headphones
+      placeholder: Fitbit Air, AirPods Pro
+    validations: {required: true}
+  - type: dropdown
+    attributes:
+      label: Was the phone locked?
+      options: ["Yes", "No", "Not sure"]
+  - type: textarea
+    attributes:
+      label: Voice log (optional)
+      description: "With the phone plugged into a Mac, run: idevicesyslog -m VOICE"
+      render: text

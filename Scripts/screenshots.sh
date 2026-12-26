@@ -38,7 +38,20 @@ osascript -e 'tell application "Simulator" to activate' -e 'delay 1' \
   -e 'tell application "System Events" to keystroke "h" using {command down, shift down}' || true
 sleep 2; xcrun simctl io "$device" screenshot $out/home.png 2> /dev/null
 osascript -e 'tell application "System Events" to keystroke "l" using command down' || true
-sleep 2; xcrun simctl io "$device" screenshot $out/lock1.png 2> /dev/null
-osascript -e 'tell application "System Events" to keystroke "l" using command down' || true
-sleep 1; xcrun simctl io "$device" screenshot $out/lock2.png 2> /dev/null
+sleep 2
+# Answer iOS's first-time question about Live Activities.
+osascript <<'APPLE' || true
+tell application "System Events" to tell process "Simulator"
+  repeat with e in (entire contents of window 1)
+    try
+      if (description of e is "Allow") or (name of e is "Allow") then
+        click e
+        return "allowed"
+      end if
+    end try
+  end repeat
+  return "prompt not found"
+end tell
+APPLE
+sleep 2; xcrun simctl io "$device" screenshot $out/lock.png 2> /dev/null
 ls $out

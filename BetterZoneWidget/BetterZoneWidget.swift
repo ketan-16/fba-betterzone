@@ -98,6 +98,7 @@ struct LockScreenView: View {
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.secondary)
             }
+            .fixedSize()
             .opacity(stale ? 0.5 : 1)
 
             Spacer(minLength: 0)
