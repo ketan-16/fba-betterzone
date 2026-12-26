@@ -108,6 +108,9 @@ final class HeartRateManager: NSObject, ObservableObject {
         if ProcessInfo.processInfo.arguments.contains("-simulate") { simulate() }
         let demo = UserDefaults.standard.integer(forKey: "demoBPM")
         if demo > 0 { showDemo(around: demo) }
+        if demo < 0 {   // The Simulator has no Bluetooth, so pretend it is on.
+            Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.state = .idle }
+        }
         #endif
     }
 

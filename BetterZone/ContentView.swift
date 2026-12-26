@@ -25,6 +25,7 @@ struct ContentView: View {
         return false
     }
     private var busy: Bool { isConnected || hr.state == .connecting }
+    private var blocked: Bool { hr.state == .bluetoothOff || hr.state == .unauthorized }
 
     var body: some View {
         NavigationStack {
@@ -352,14 +353,14 @@ struct ContentView: View {
             Button(action: primaryAction) {
                 Label(primaryTitle, systemImage: busy ? "xmark" : "dot.radiowaves.left.and.right")
                     .font(.headline)
-                    .foregroundStyle(busy ? Color.primary : Color(.systemBackground))
+                    .foregroundStyle(blocked ? Color.secondary : busy ? Color.primary : Color(.systemBackground))
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
-            .tint(busy ? Color(.systemGray4) : .primary)
-            .disabled(hr.state == .bluetoothOff || hr.state == .unauthorized)
+            .tint(busy || blocked ? Color(.systemGray4) : .primary)
+            .disabled(blocked)
 
             Button { confirmReset = true } label: {
                 Image(systemName: "arrow.counterclockwise")
