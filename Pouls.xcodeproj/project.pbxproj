@@ -1,0 +1,467 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3BA8D066E82991FCBE69F5C3 /* PoulsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 455542DF070373A223AA7DBB /* PoulsApp.swift */; };
+		8C63DE35DA3D4D516AB5BEB8 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 658762DD163F4EDCF1FAB236 /* ContentView.swift */; };
+		6DC5F7FACE3FE7FFA0BE8F9F /* HeartRateManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 392A099991A01E27E2E9E006 /* HeartRateManager.swift */; };
+		689B82CAEC69606C3C53354F /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA8F87FEF5E13835C376F7EB /* LiveActivityController.swift */; };
+		D2501D445EC8202030D36A4B /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B164B77889A26A0DFB4190D /* Shared.swift */; };
+		6AD21212682834EABC6FFB19 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 55ECA8DB5A7571752AE5738E /* Assets.xcassets */; };
+		BFB42FB59E4A353FB659BE1F /* PoulsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1BC0F69C4E4598F89669BD8 /* PoulsWidget.swift */; };
+		FB4B5C650B71B7728EB859D9 /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B164B77889A26A0DFB4190D /* Shared.swift */; };
+		C62F7153B6E483E56DA36C7E /* PoulsWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 342F57FFFFD1FDDD451B8AA4 /* PoulsWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5D91DE64CF950DE4A3CB4B1F /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 4CC959C8BA17FA6723BCD29E /* InfoPlist.strings */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		736F31EEE863257AEB043253 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FDB6961DE35A9CCA417F9910 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C1510C446D46BA26F1F5E845;
+			remoteInfo = PoulsWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FDBC65F086D330FCCF1E63C2 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C62F7153B6E483E56DA36C7E /* PoulsWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		455542DF070373A223AA7DBB /* PoulsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoulsApp.swift; sourceTree = "<group>"; };
+		658762DD163F4EDCF1FAB236 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		392A099991A01E27E2E9E006 /* HeartRateManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeartRateManager.swift; sourceTree = "<group>"; };
+		CA8F87FEF5E13835C376F7EB /* LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityController.swift; sourceTree = "<group>"; };
+		7B164B77889A26A0DFB4190D /* Shared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared.swift; sourceTree = "<group>"; };
+		B1BC0F69C4E4598F89669BD8 /* PoulsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoulsWidget.swift; sourceTree = "<group>"; };
+		55ECA8DB5A7571752AE5738E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		93ED0BA7E733B53B5102B3ED /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A5762B86F79C0F7A5F72D9DD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B74A2E9C93CF30FACE0CA20E /* Pouls.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pouls.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		342F57FFFFD1FDDD451B8AA4 /* PoulsWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PoulsWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8C2BE0509ED4F98369C63F20 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		3567A4FD9EEAED80974061E2 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F413C7C12328C0E076100546 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		71D26DB802A48E93E89778F6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		DE9AF0D20682A3B042943EE6 = {
+			isa = PBXGroup;
+			children = (
+				0E06C2A55ED638D2A91A1DD6 /* Shared */,
+				002F287AE362C2429F1896B6 /* Pouls */,
+				E0C0C2C3BA9DD659818855DA /* PoulsWidget */,
+				D5DEF75F7E2444A7B69B1830 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		002F287AE362C2429F1896B6 /* Pouls */ = {
+			isa = PBXGroup;
+			children = (
+				455542DF070373A223AA7DBB /* PoulsApp.swift */,
+				658762DD163F4EDCF1FAB236 /* ContentView.swift */,
+				392A099991A01E27E2E9E006 /* HeartRateManager.swift */,
+				CA8F87FEF5E13835C376F7EB /* LiveActivityController.swift */,
+				55ECA8DB5A7571752AE5738E /* Assets.xcassets */,
+				93ED0BA7E733B53B5102B3ED /* Info.plist */,
+				4CC959C8BA17FA6723BCD29E /* InfoPlist.strings */,
+			);
+			path = Pouls;
+			sourceTree = "<group>";
+		};
+		0E06C2A55ED638D2A91A1DD6 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				7B164B77889A26A0DFB4190D /* Shared.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		E0C0C2C3BA9DD659818855DA /* PoulsWidget */ = {
+			isa = PBXGroup;
+			children = (
+				B1BC0F69C4E4598F89669BD8 /* PoulsWidget.swift */,
+				A5762B86F79C0F7A5F72D9DD /* Info.plist */,
+			);
+			path = PoulsWidget;
+			sourceTree = "<group>";
+		};
+		D5DEF75F7E2444A7B69B1830 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B74A2E9C93CF30FACE0CA20E /* Pouls.app */,
+				342F57FFFFD1FDDD451B8AA4 /* PoulsWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2A8F6C570E99931FEACE95B6 /* Pouls */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 108343837161ABE9B788DA18 /* Build configuration list for PBXNativeTarget "Pouls" */;
+			buildPhases = (
+				53CF31B7F2475A09AD24DF68 /* Sources */,
+				F413C7C12328C0E076100546 /* Frameworks */,
+				62863D79FB921585892A1F16 /* Resources */,
+				FDBC65F086D330FCCF1E63C2 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7A8D79EA781EF8916E87DDC1 /* PBXTargetDependency */,
+			);
+			name = Pouls;
+			productName = Pouls;
+			productReference = B74A2E9C93CF30FACE0CA20E /* Pouls.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C1510C446D46BA26F1F5E845 /* PoulsWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 43C24B172903458BDB25AF92 /* Build configuration list for PBXNativeTarget "PoulsWidget" */;
+			buildPhases = (
+				50CC16452E20EF8B0AD67485 /* Sources */,
+				71D26DB802A48E93E89778F6 /* Frameworks */,
+				39391E230EDE9E63025776E4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PoulsWidget;
+			productName = PoulsWidget;
+			productReference = 342F57FFFFD1FDDD451B8AA4 /* PoulsWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		FDB6961DE35A9CCA417F9910 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					2A8F6C570E99931FEACE95B6 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					C1510C446D46BA26F1F5E845 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = C61F0B0317F73806D39DBB57 /* Build configuration list for PBXProject "Pouls" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = fr;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				fr,
+				en,
+				Base,
+			);
+			mainGroup = DE9AF0D20682A3B042943EE6;
+			productRefGroup = D5DEF75F7E2444A7B69B1830 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2A8F6C570E99931FEACE95B6 /* Pouls */,
+				C1510C446D46BA26F1F5E845 /* PoulsWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		62863D79FB921585892A1F16 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6AD21212682834EABC6FFB19 /* Assets.xcassets in Resources */,
+				5D91DE64CF950DE4A3CB4B1F /* InfoPlist.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		39391E230EDE9E63025776E4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		53CF31B7F2475A09AD24DF68 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3BA8D066E82991FCBE69F5C3 /* PoulsApp.swift in Sources */,
+				8C63DE35DA3D4D516AB5BEB8 /* ContentView.swift in Sources */,
+				6DC5F7FACE3FE7FFA0BE8F9F /* HeartRateManager.swift in Sources */,
+				689B82CAEC69606C3C53354F /* LiveActivityController.swift in Sources */,
+				D2501D445EC8202030D36A4B /* Shared.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		50CC16452E20EF8B0AD67485 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BFB42FB59E4A353FB659BE1F /* PoulsWidget.swift in Sources */,
+				FB4B5C650B71B7728EB859D9 /* Shared.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7A8D79EA781EF8916E87DDC1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C1510C446D46BA26F1F5E845 /* PoulsWidget */;
+			targetProxy = 736F31EEE863257AEB043253 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		4CC959C8BA17FA6723BCD29E /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				8C2BE0509ED4F98369C63F20 /* en */,
+				3567A4FD9EEAED80974061E2 /* fr */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		EBFD0BCD2EE70604855155D6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_BUNDLE_ID = fr.pouls.live.app;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		0C4D46A73875F739C3A80FF6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_BUNDLE_ID = fr.pouls.live.app;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		420419B602CE733C8421AC39 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = R78UPQQKBJ;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Pouls/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Pouls;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Pouls utilise le Bluetooth pour lire votre fréquence cardiaque depuis votre bracelet.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		9BE9FB58736336D428E1DA90 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = R78UPQQKBJ;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Pouls/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Pouls;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Pouls utilise le Bluetooth pour lire votre fréquence cardiaque depuis votre bracelet.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		708557BEC4BF7C96414DE33B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = R78UPQQKBJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PoulsWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Pouls;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		A5A5A7F67E3C3133D2F86E0B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = R78UPQQKBJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PoulsWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Pouls;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C61F0B0317F73806D39DBB57 /* Build configuration list for PBXProject "Pouls" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EBFD0BCD2EE70604855155D6 /* Debug */,
+				0C4D46A73875F739C3A80FF6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		108343837161ABE9B788DA18 /* Build configuration list for PBXNativeTarget "Pouls" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				420419B602CE733C8421AC39 /* Debug */,
+				9BE9FB58736336D428E1DA90 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		43C24B172903458BDB25AF92 /* Build configuration list for PBXNativeTarget "PoulsWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				708557BEC4BF7C96414DE33B /* Debug */,
+				A5A5A7F67E3C3133D2F86E0B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = FDB6961DE35A9CCA417F9910 /* Project object */;
+}
