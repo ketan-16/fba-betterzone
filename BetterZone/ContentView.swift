@@ -18,7 +18,7 @@ struct ContentView: View {
     @State private var range: ChartRange = .twoMinutes
 
     private var accent: Color {
-        hr.bpm == nil ? Color(white: 0.45) : Zone.color(hr.zone)
+        hr.bpm == nil ? Color.secondary : Zone.color(hr.zone)
     }
     private var isConnected: Bool {
         if case .connected = hr.state { return true }
@@ -40,7 +40,7 @@ struct ContentView: View {
                 .padding(.bottom, 24)
             }
             .scrollIndicators(.hidden)
-            .background(Color.black.ignoresSafeArea())
+            .background(Color.screen.ignoresSafeArea())
             .safeAreaInset(edge: .bottom) { actionBar }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { statusPill }
@@ -85,8 +85,7 @@ struct ContentView: View {
                 Text("The chart, stats and time in zones will be cleared.")
             }
         }
-        .preferredColorScheme(.dark)
-        .tint(.red)
+        .tint(.primary)
         .sensoryFeedback(trigger: hr.steadyZone) { _, new in
             (haptics && new != nil) ? .impact(weight: .medium) : nil
         }
@@ -124,7 +123,7 @@ struct ContentView: View {
 
                 Text(subtitle(stale: stale))
                     .font(.headline)
-                    .foregroundStyle((hr.bpm == nil || stale) ? Color.secondary : accent)
+                    .foregroundStyle((hr.bpm == nil || stale) ? Color.secondary : Color.primary)
                     .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
@@ -212,7 +211,7 @@ struct ContentView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(white: 0.1), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Color.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func rangeChart(_ r: ChartRange) -> some View {
@@ -239,7 +238,7 @@ struct ContentView: View {
             .chartXAxis {
                 AxisMarks(values: .stride(by: r.strideUnit, count: r.strideCount)) { _ in
                     AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-                        .foregroundStyle(Color.white.opacity(0.08))
+                        .foregroundStyle(Color.primary.opacity(0.08))
                     AxisValueLabel(format: .dateTime.hour().minute())
                         .foregroundStyle(Color.secondary)
                 }
@@ -247,7 +246,7 @@ struct ContentView: View {
             .chartYAxis {
                 AxisMarks(position: .trailing, values: [60, 100, 140, 180]) { _ in
                     AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-                        .foregroundStyle(Color.white.opacity(0.12))
+                        .foregroundStyle(Color.primary.opacity(0.12))
                     AxisValueLabel()
                         .foregroundStyle(Color.secondary)
                 }
@@ -329,7 +328,7 @@ struct ContentView: View {
                         .frame(width: 140, alignment: .leading)
                         GeometryReader { g in
                             ZStack(alignment: .leading) {
-                                Capsule().fill(Color.white.opacity(0.08))
+                                Capsule().fill(Color.primary.opacity(0.08))
                                 Capsule().fill(z.color)
                                     .frame(width: g.size.width * seconds / total)
                             }
@@ -353,12 +352,13 @@ struct ContentView: View {
             Button(action: primaryAction) {
                 Label(primaryTitle, systemImage: busy ? "xmark" : "dot.radiowaves.left.and.right")
                     .font(.headline)
+                    .foregroundStyle(busy ? Color.primary : Color(.systemBackground))
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
-            .tint(busy ? Color(white: 0.22) : .red)
+            .tint(busy ? Color(.systemGray4) : .primary)
             .disabled(hr.state == .bluetoothOff || hr.state == .unauthorized)
 
             Button { confirmReset = true } label: {
@@ -368,7 +368,7 @@ struct ContentView: View {
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.circle)
-            .tint(.white)
+            .tint(.primary)
             .disabled(hr.sessionStart == nil)
             .accessibilityLabel("Reset")
         }
@@ -485,7 +485,7 @@ struct Card<Content: View>: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(white: 0.1), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Color.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
@@ -513,7 +513,7 @@ struct StatTile: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(white: 0.1), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Color.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -536,7 +536,7 @@ struct DeviceSheet: View {
                             HStack(spacing: 12) {
                                 Image(systemName: "heart.circle.fill")
                                     .font(.title2)
-                                    .foregroundStyle(.red)
+                                    .foregroundStyle(Color.primary)
                                 Text(p.name ?? "Unnamed sensor")
                                     .foregroundStyle(Color.primary)
                                 Spacer()
@@ -568,7 +568,6 @@ struct DeviceSheet: View {
         .onAppear { hr.startScan() }
         .onDisappear { hr.stopScan() }
         .presentationDetents([.medium, .large])
-        .preferredColorScheme(.dark)
     }
 }
 
@@ -633,6 +632,7 @@ struct SettingsSheet: View {
                         .foregroundStyle(Color.secondary)
                 }
             }
+            .toggleStyle(SwitchToggleStyle(tint: .switchOn))
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: $editZones) {
@@ -652,11 +652,18 @@ struct SettingsSheet: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
     }
 }
 
 // MARK: - Helpers
+
+/// Black and white, following the phone's appearance. Only the four zones have a color.
+extension Color {
+    static let screen = Color(.systemGroupedBackground)
+    static let card = Color(.secondarySystemGroupedBackground)
+    /// Black in light mode. Gray in dark mode, so the white knob stays visible.
+    static let switchOn = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.5, alpha: 1) : .black })
+}
 
 func formatDuration(_ s: TimeInterval) -> String {
     let t = max(0, Int(s))

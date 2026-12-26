@@ -68,7 +68,6 @@ struct ZoneLimitsEditor: View {
                     .disabled(draft == nil)
             }
         }
-        .preferredColorScheme(.dark)
     }
 
     private func row(_ label: String, _ value: Binding<String>, unit: String) -> some View {

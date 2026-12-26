@@ -1,7 +1,9 @@
 #!/bin/bash
 # Takes the README screenshots in the iPhone Simulator, using the debug-only demo mode.
+# Usage: Scripts/screenshots.sh [dark|light]
 set -euo pipefail
 cd "$(dirname "$0")/.."
+look=${1:-dark}
 out=shots; mkdir -p $out
 app=com.fba.betterzone
 
@@ -17,6 +19,7 @@ wait
 xcrun simctl bootstatus "$device" -b > /dev/null
 open -a Simulator --args -CurrentDeviceUDID "$device" || true
 xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/BetterZone.app
+xcrun simctl ui "$device" appearance "$look"
 xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 \
   --cellularMode active --cellularBars 4 --wifiBars 3
 xcrun simctl spawn "$device" defaults write $app zoneLimits -string "114,135,160"
@@ -27,7 +30,8 @@ shot() { # name, seconds to settle, launch arguments
   sleep "$wait"
   xcrun simctl io "$device" screenshot $out/$name.png 2> /dev/null
 }
-shot warmup 8 -demoBPM 104      # the first launch is slower
+xcrun simctl launch "$device" $app > /dev/null; sleep 5   # the first launch is slower
+xcrun simctl io "$device" screenshot $out/start.png 2> /dev/null
 shot zone2 6 -demoBPM 126
 shot zone3 6 -demoBPM 148
 shot zone4 6 -demoBPM 168

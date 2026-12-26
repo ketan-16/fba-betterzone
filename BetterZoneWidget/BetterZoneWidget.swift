@@ -13,8 +13,6 @@ struct BetterZoneLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ZoneAttributes.self) { context in
             LockScreenView(state: context.state, stale: context.isStale)
-                .activityBackgroundTint(Color.black.opacity(0.8))
-                .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let s = context.state
             let color = Zone.color(s.zone)
@@ -106,7 +104,7 @@ struct LockScreenView: View {
             VStack(alignment: .trailing, spacing: 6) {
                 Text(stale ? "Signal lost" : (waiting ? "Waiting for heart rate" : "Zone \(state.zone)"))
                     .font(.headline)
-                    .foregroundStyle(stale ? Color.secondary : color)
+                    .foregroundStyle(stale ? Color.secondary : Color.primary)
                     .lineLimit(1)
                 if !stale && !waiting {
                     Text("\(Zone.name(state.zone)) · \(state.range)")
@@ -121,7 +119,7 @@ struct LockScreenView: View {
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 14)
-        .foregroundStyle(.white)
+        .foregroundStyle(Color.primary)
     }
 }
 

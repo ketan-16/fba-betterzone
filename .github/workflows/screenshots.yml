@@ -6,11 +6,14 @@ jobs:
   screenshots:
     runs-on: macos-latest
     timeout-minutes: 20
+    strategy:
+      matrix:
+        look: [dark, light]
     steps:
       - uses: actions/checkout@v7
-      - run: Scripts/screenshots.sh
+      - run: Scripts/screenshots.sh ${{ matrix.look }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.look }}
           path: shots
