@@ -1,4 +1,5 @@
 import AVFoundation
+import os
 
 /// Speaks short prompts over whatever is playing, lowering the music while it talks.
 ///
@@ -29,6 +30,7 @@ final class VoiceCoach: NSObject {
         }
     }
 
+    private let logger = Logger(subsystem: "com.fba.betterzone", category: "voice")
     private let session = AVAudioSession.sharedInstance()
     private let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("voice-1", isDirectory: true)
@@ -97,7 +99,9 @@ final class VoiceCoach: NSObject {
         try? session.setActive(false, options: .notifyOthersOnDeactivation)
     }
 
+    /// Readable from a Mac with: idevicesyslog -m VOICE
     private func log(_ phrase: Phrase, _ outcome: String) {
+        logger.notice("VOICE \(phrase.fileName, privacy: .public) -> \(outcome, privacy: .public)")
         #if DEBUG
         print("VOICE \(phrase.fileName) -> \(outcome)")
         #endif
