@@ -18,16 +18,20 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-The Fitbit Air has no screen, so checking your heart rate zone in the middle of a run means reaching for your phone.
-BetterZone says it in your headphones instead: **"Zone 3"**, over your music, when your zone changes.
+> ### Your Fitbit Air has no screen. Now it has a voice.
 
-Google Health keeps recording the workout. BetterZone only listens to the band.
+Checking your heart rate zone in the middle of a run means reaching for your phone. BetterZone says it in your
+headphones instead: **"Zone 3"**, over your music, when your zone changes.
+
+- **No extra workout.** BetterZone never logs one, so there are no duplicates to clean up.
+- **Doesn't break Google's workout tracking.** It only listens to the band. Google Health keeps recording as usual.
+- **Lightweight as fuck.** The download is under 500 KB, with no dependencies, no account and no network code.
 
 ## Screenshots
 
 | Live zone | Lock Screen | Settings |
 |:---:|:---:|:---:|
-| <img src="docs/screens/zone2.png" width="240" alt="Main screen showing 130 bpm in zone 2, with a chart of the last two minutes"> | <img src="docs/screens/lock.png" width="240" alt="Lock Screen showing heart rate and zone 3"> | <img src="docs/screens/settings.png" width="240" alt="Settings for voice prompts and zone limits"> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screens/zone2-dark.png"><img src="docs/screens/zone2-light.png" width="240" alt="Main screen showing heart rate in zone 2, with a chart of the last two minutes"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screens/lock-dark.png"><img src="docs/screens/lock-light.png" width="240" alt="Lock Screen showing heart rate and zone 3"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screens/settings-dark.png"><img src="docs/screens/settings-light.png" width="240" alt="Settings for voice prompts and zone limits"></picture> |
 
 ## What you hear
 
@@ -47,7 +51,8 @@ Music dips while it speaks, then comes back up. The wait can be 3, 5 or 10 secon
   heart rate using [Google's published method](https://support.google.com/fitbit/answer/14237938).
 - **At a glance.** Heart rate and zone on the Lock Screen and in the Dynamic Island.
 - **Polite.** By default it speaks only through headphones, never the phone's speaker.
-- **Private.** No account, no analytics, no network code. Nothing is written to Google Health or Apple Health.
+- **Private.** No analytics, and nothing is written to Google Health or Apple Health.
+- **Black and white.** It follows your phone's light or dark mode. Only the zones have color.
 
 ## Install
 
@@ -93,7 +98,7 @@ you open the app.
 
 ## Status
 
-Version 0.1.0 is an early release. A simulated workout in the iPhone Simulator passes, covering every zone and a lost
+BetterZone is an early release. A simulated workout in the iPhone Simulator passes, covering every zone and a lost
 signal. **It has not been confirmed with a real Fitbit Air yet**, including alongside a Google Health workout.
 
 ## Questions

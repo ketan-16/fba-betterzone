@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 (2026-12-27)
+
+- Black and white design that follows your phone's light or dark mode. Color is now only used for the four zones.
+- Heart rate stays on one line on the Lock Screen
+
+**Which file?** `BetterZone.ipa` is the full app. `BetterZone-1ID.ipa` leaves out the Lock Screen display and needs
+only one App ID, which helps if your free Apple ID has reached its limit of 10 a week.
+
+Checked with a simulated workout in the iPhone Simulator. Not yet confirmed with a real Fitbit Air.
+
 ## 0.1.0 (2026-12-27)
 
 First release.
