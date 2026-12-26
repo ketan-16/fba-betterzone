@@ -1,22 +1,22 @@
 import Foundation
 import CoreBluetooth
-import SwiftUI
+import UIKit
 
-/// Un point de la courbe.
+/// A point on the live chart.
 struct HRSample: Identifiable {
     let id = UUID()
     let date: Date
     let bpm: Int
 }
 
-/// Un point d'historique (moyenne sur un intervalle).
+/// A point of history (average over an interval).
 struct HRPoint: Codable, Equatable {
     let date: Date
     let bpm: Int
 }
 
-/// Se connecte à n'importe quel capteur cardio Bluetooth standard
-/// (service Heart Rate 0x180D), dont la Fitbit Air en mode partage.
+/// Connects to any standard Bluetooth heart rate sensor (service 0x180D),
+/// including a Fitbit Air that is sharing its heart rate. It only listens.
 final class HeartRateManager: NSObject, ObservableObject {
 
     enum State: Equatable {
@@ -28,13 +28,16 @@ final class HeartRateManager: NSObject, ObservableObject {
         case connected(String)
     }
 
-    // MARK: Données publiées
+    // MARK: Published data
     @Published var state: State = .idle
     @Published var bpm: Int?
     @Published var lastUpdate: Date?
-    /// Zone affichée, avec une marge de 3 bpm pour ne pas clignoter entre deux zones.
+    /// Zone of the latest reading, 1 to 4. 0 until there is one.
     @Published var zone: Int = 0
-    /// Moment de la connexion, pour expliquer quand aucun pouls n'arrive.
+    /// Last zone held long enough to be announced.
+    @Published var steadyZone: Int?
+    @Published private(set) var limits = ZoneLimits(stored: UserDefaults.standard.string(forKey: SettingsKey.zoneLimits) ?? "")
+    /// When we connected, to explain why no heart rate is arriving.
     @Published var connectedAt: Date?
     @Published var samples: [HRSample] = []
     @Published var found: [CBPeripheral] = []
@@ -42,12 +45,12 @@ final class HeartRateManager: NSObject, ObservableObject {
     @Published var minBPM: Int?
     @Published var maxBPM: Int?
     @Published var avgBPM: Int?
-    @Published var zoneSeconds: [Double] = Array(repeating: 0, count: Zone.all.count)
+    @Published var zoneSeconds: [Double] = Array(repeating: 0, count: Zone.all.count + 1)
 
-    // MARK: Historique (gardé même app fermée)
-    /// Moyennes sur 10 s, dernière heure.
+    // MARK: History (kept when the app closes)
+    /// 10 s averages, last hour.
     @Published var hourPoints: [HRPoint] = []
-    /// Moyennes sur 5 min, dernières 24 h.
+    /// 5 min averages, last 24 h.
     @Published var dayPoints: [HRPoint] = []
 
     private struct Bucket {
@@ -65,25 +68,22 @@ final class HeartRateManager: NSObject, ObservableObject {
         .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("historique.json")
 
-    /// FC max, mise à jour par l'interface.
-    var maxHR: Int = 190 {
-        didSet {
-            guard maxHR != oldValue else { return }
-            if let b = bpm { zone = Zone.index(for: b, maxHR: maxHR) }
-        }
-    }
-
-    /// Marge pour changer de zone, en bpm.
-    private let zoneMargin = 3.0
-    /// Au-delà de ce silence, la séance suivante repart de zéro.
+    /// After this much silence the next reading starts a new session.
     private let sessionGap: TimeInterval = 30 * 60
-    /// Valeur suspecte en attente de confirmation (saut brusque du capteur).
+    /// A sudden jump waiting to be confirmed by the next reading.
     private var suspect: Int?
 
-    // MARK: Écran verrouillé
+    // MARK: Voice
+    let voice = VoiceCoach()
+    private var tracker = ZoneTracker()
+    private var signalLost = false
+    private var signalCheck: DispatchWorkItem?
+    private var backgroundTask = UIBackgroundTaskIdentifier.invalid
+
+    // MARK: Lock Screen
     private let live = LiveActivityController()
     private var liveEnabled: Bool {
-        UserDefaults.standard.object(forKey: "liveActivity") as? Bool ?? true
+        UserDefaults.standard.bool(forKey: SettingsKey.liveActivity)
     }
 
     // MARK: Bluetooth
@@ -94,7 +94,7 @@ final class HeartRateManager: NSObject, ObservableObject {
     private var userDisconnected = false
     private let lastDeviceKey = "lastDeviceID"
 
-    // MARK: Statistiques
+    // MARK: Stats
     private var sum = 0
     private var count = 0
     private let window: TimeInterval = 120
@@ -104,6 +104,16 @@ final class HeartRateManager: NSObject, ObservableObject {
         loadHistory()
         live.cleanupLeftovers()
         central = CBCentralManager(delegate: self, queue: nil)
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-simulate") { simulate() }
+        #endif
+    }
+
+    func save(_ new: ZoneLimits) {
+        UserDefaults.standard.set(new.stored, forKey: SettingsKey.zoneLimits)
+        limits = new
+        tracker.reset()
+        if let b = bpm { zone = new.zone(for: b) }
     }
 
     // MARK: Actions
@@ -111,7 +121,7 @@ final class HeartRateManager: NSObject, ObservableObject {
     func startScan() {
         guard central.state == .poweredOn else { return }
         found = []
-        // Déjà reliée à l'iPhone (par Google Health) : elle n'apparaît pas au scan.
+        // Already linked to the iPhone by Google Health, so it does not show up in a scan.
         for p in central.retrieveConnectedPeripherals(withServices: [hrService]) {
             addFound(p)
         }
@@ -144,9 +154,15 @@ final class HeartRateManager: NSObject, ObservableObject {
         connectedAt = nil
         state = .idle
         live.end()
+        signalCheck?.cancel()
+        endBackgroundTask()
+        signalLost = false
+        steadyZone = nil
+        tracker.reset()
+        voice.stop()
     }
 
-    /// Activer / désactiver l'affichage sur l'écran verrouillé.
+    /// Turns the Lock Screen display on or off.
     func setLiveActivity(enabled: Bool) {
         if !enabled {
             live.end()
@@ -155,41 +171,76 @@ final class HeartRateManager: NSObject, ObservableObject {
         }
     }
 
-    /// L'app revient au premier plan : on relance l'écran verrouillé s'il a été balayé ou a expiré.
+    /// Restarts the Lock Screen display if it was swiped away or expired.
     func appBecameActive() {
         if let b = bpm, case .connected = state { pushLive(b) }
     }
 
-    /// N'affiche l'écran verrouillé qu'une fois un vrai pouls reçu.
+    /// Only shows on the Lock Screen once a real heart rate has arrived.
     private func pushLive(_ value: Int) {
         guard liveEnabled else { return }
         if !live.isAlive {
-            // iOS n'autorise le lancement qu'app ouverte ; sinon on réessaiera au retour dans l'app.
+            // iOS only allows starting it while the app is open; otherwise we retry later.
             guard UIApplication.shared.applicationState != .background else { return }
             live.start()
         }
         live.update(bpm: value,
                     zone: zone,
-                    percent: Int(Double(value) / Double(max(maxHR, 1)) * 100))
+                    range: limits?.rangeText(zone) ?? "")
     }
 
-    /// Change de zone seulement si la limite est franchie d'au moins 3 bpm.
-    private func updateZone(for value: Int, firstValue: Bool) {
-        let raw = Zone.index(for: value, maxHR: maxHR)
-        if firstValue { zone = raw; return }
-        guard raw != zone else { return }
-        let v = Double(value)
-        let lower = Zone.all[zone].lower * Double(maxHR)
-        let upper = zone + 1 < Zone.all.count ? Zone.all[zone + 1].lower * Double(maxHR) : .infinity
-        if v >= upper + zoneMargin || v < lower - zoneMargin { zone = raw }
+    /// Says the zone once it has settled, and mentions when a lost signal returns.
+    private func announce(_ value: Int, at now: Date) {
+        guard let limits else { return }
+        if signalLost {
+            signalLost = false
+            voice.say(.signalBack)
+        }
+        tracker.hold = TimeInterval(UserDefaults.standard.integer(forKey: SettingsKey.holdSeconds))
+        if let settled = tracker.reading(value, limits: limits, at: now) {
+            steadyZone = settled
+            voice.say(.zone(settled))
+        }
     }
 
-    /// Écarte les valeurs impossibles et les sauts isolés du capteur optique.
+    // MARK: Lost signal
+
+    /// Restarted by every reading, so it only fires when readings stop.
+    /// The background task gives iOS a reason to keep the app awake until then.
+    private func watchSignal(for seconds: TimeInterval) {
+        signalCheck?.cancel()
+        let previous = backgroundTask
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "signal check") { [weak self] in
+            self?.endBackgroundTask()
+        }
+        if previous != .invalid { UIApplication.shared.endBackgroundTask(previous) }
+        let check = DispatchWorkItem { [weak self] in self?.signalDropped() }
+        signalCheck = check
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: check)
+    }
+
+    private func signalDropped() {
+        signalLost = true
+        steadyZone = nil
+        tracker.reset()
+        voice.say(.signalLost)
+        let done = DispatchWorkItem { [weak self] in self?.endBackgroundTask() }
+        signalCheck = done
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5, execute: done)
+    }
+
+    private func endBackgroundTask() {
+        guard backgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTask)
+        backgroundTask = .invalid
+    }
+
+    /// Drops impossible values and one-off jumps from the optical sensor.
     private func filtered(_ value: Int, now: Date) -> Int? {
         guard (30...230).contains(value) else { return nil }
         if let prev = bpm, let last = lastUpdate,
            now.timeIntervalSince(last) < 5, abs(value - prev) > 25 {
-            // Un vrai changement aussi brusque se confirme à la mesure suivante.
+            // A real change this sudden is confirmed by the next reading.
             if let s = suspect, abs(value - s) <= 10 {
                 suspect = nil
                 return value
@@ -210,10 +261,10 @@ final class HeartRateManager: NSObject, ObservableObject {
         avgBPM = nil
         sum = 0
         count = 0
-        zoneSeconds = Array(repeating: 0, count: Zone.all.count)
+        zoneSeconds = Array(repeating: 0, count: Zone.all.count + 1)
     }
 
-    // MARK: Privé
+    // MARK: Private
 
     private func addFound(_ p: CBPeripheral) {
         if !found.contains(where: { $0.identifier == p.identifier }) {
@@ -233,15 +284,15 @@ final class HeartRateManager: NSObject, ObservableObject {
         let now = Date()
         guard let value = filtered(raw, now: now) else { return }
 
-        // Plus de 30 min sans pouls : c'est une nouvelle séance.
+        // More than 30 min without a heart rate: this is a new session.
         if let last = lastUpdate, now.timeIntervalSince(last) > sessionGap { resetSession() }
 
         if sessionStart == nil { sessionStart = now }
-        updateZone(for: value, firstValue: bpm == nil)
+        zone = limits?.zone(for: value) ?? 0
         if let last = lastUpdate {
             let dt = now.timeIntervalSince(last)
-            // Les trous de plus de 10 s (signal perdu) ne comptent pas.
-            if dt < 10 { zoneSeconds[zone] += dt }
+            // Gaps over 10 s (lost signal) do not count.
+            if dt < 10 { zoneSeconds[zone] += dt } else { tracker.reset() }
         }
         lastUpdate = now
 
@@ -255,6 +306,8 @@ final class HeartRateManager: NSObject, ObservableObject {
         samples.append(HRSample(date: now, bpm: value))
         samples.removeAll { now.timeIntervalSince($0.date) > window }
         pushLive(value)
+        announce(value, at: now)
+        watchSignal(for: 12)
 
         var changed = false
         if let p = accumulate(value, now: now, bucket: &hourBucket, size: 10) {
@@ -270,7 +323,7 @@ final class HeartRateManager: NSObject, ObservableObject {
         if changed { saveHistory() }
     }
 
-    /// Ajoute une valeur à l'intervalle en cours ; renvoie la moyenne de l'intervalle qui vient de se terminer.
+    /// Adds a value to the current interval and returns the average of the one that just ended.
     private func accumulate(_ value: Int, now: Date, bucket: inout Bucket?, size: TimeInterval) -> HRPoint? {
         let start = Date(timeIntervalSince1970: (now.timeIntervalSince1970 / size).rounded(.down) * size)
         var closed: HRPoint?
@@ -310,7 +363,7 @@ final class HeartRateManager: NSObject, ObservableObject {
         saveHistory()
     }
 
-    /// Décode la mesure selon la norme Bluetooth Heart Rate.
+    /// Decodes a reading as defined by the Bluetooth heart rate standard.
     private func parse(_ data: Data) -> Int? {
         let bytes = [UInt8](data)
         guard bytes.count >= 2 else { return nil }
@@ -345,7 +398,7 @@ extension HeartRateManager: CBCentralManagerDelegate {
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
-        state = .connected(peripheral.name ?? L("Capteur cardio", "Heart rate sensor"))
+        state = .connected(peripheral.name ?? "Heart rate sensor")
         connectedAt = Date()
         peripheral.discoverServices([hrService])
     }
@@ -353,7 +406,11 @@ extension HeartRateManager: CBCentralManagerDelegate {
     func centralManager(_ central: CBCentralManager,
                         didFailToConnect peripheral: CBPeripheral,
                         error: Error?) {
-        state = .idle
+        guard !userDisconnected else { state = .idle; return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            guard let self, !self.userDisconnected, central.state == .poweredOn else { return }
+            central.connect(peripheral, options: nil)
+        }
     }
 
     func centralManager(_ central: CBCentralManager,
@@ -365,9 +422,10 @@ extension HeartRateManager: CBCentralManagerDelegate {
         if userDisconnected {
             state = .idle
         } else {
-            // Coupure involontaire : iOS se reconnecte dès que le bracelet revient.
+            // Unplanned: iOS reconnects as soon as the band is back.
             state = .connecting
             central.connect(peripheral, options: nil)
+            if let last = lastUpdate, Date().timeIntervalSince(last) < 30, !signalLost { watchSignal(for: 6) }
         }
     }
 }
@@ -375,6 +433,11 @@ extension HeartRateManager: CBCentralManagerDelegate {
 // MARK: - CBPeripheralDelegate
 
 extension HeartRateManager: CBPeripheralDelegate {
+
+    /// Happens when heart rate sharing is switched off and on again in Google Health.
+    func peripheral(_ peripheral: CBPeripheral, didModifyServices invalidatedServices: [CBService]) {
+        peripheral.discoverServices([hrService])
+    }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
         for s in peripheral.services ?? [] where s.uuid == hrService {
@@ -400,3 +463,23 @@ extension HeartRateManager: CBPeripheralDelegate {
         record(value)
     }
 }
+
+#if DEBUG
+// MARK: - Simulated workout (launch with -simulate)
+
+extension HeartRateManager {
+    /// Climbs through all four zones, drops the signal, then comes back.
+    private func simulate() {
+        let plan: [Int?] = [(100, 8), (120, 8), (140, 8), (160, 8)].flatMap { Array(repeating: $0.0, count: $0.1) }
+            + Array(repeating: nil, count: 15) + Array(repeating: 120, count: 8)
+        state = .connected("Simulated band")
+        for (second, value) in plan.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6 + Double(second)) { [weak self] in
+                self?.state = .connected("Simulated band")
+                if let value { self?.record(value) }
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 7 + Double(plan.count)) { print("SIMULATION DONE") }
+    }
+}
+#endif

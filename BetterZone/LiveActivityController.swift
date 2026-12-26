@@ -1,20 +1,20 @@
 import Foundation
 import ActivityKit
 
-/// Affiche le pouls sur l'écran verrouillé et dans la Dynamic Island.
+/// Shows the heart rate on the Lock Screen and in the Dynamic Island.
 final class LiveActivityController {
-    private var activity: Activity<PoulsAttributes>?
-    private var lastState: PoulsAttributes.ContentState?
+    private var activity: Activity<ZoneAttributes>?
+    private var lastState: ZoneAttributes.ContentState?
     private var lastSent: Date = .distantPast
 
-    /// Ferme une activité restée ouverte après un arrêt brutal de l'app.
+    /// Closes an activity left open after the app was killed.
     func cleanupLeftovers() {
-        for a in Activity<PoulsAttributes>.activities {
+        for a in Activity<ZoneAttributes>.activities {
             Task { await a.end(nil, dismissalPolicy: .immediate) }
         }
     }
 
-    /// Vrai si le bloc est encore affiché (pas balayé ni expiré).
+    /// True while it is still on screen (not swiped away or expired).
     var isAlive: Bool {
         guard let a = activity else { return false }
         switch a.activityState {
@@ -23,17 +23,17 @@ final class LiveActivityController {
         }
     }
 
-    /// À appeler quand l'app est au premier plan (exigence d'iOS).
+    /// iOS only allows this while the app is open.
     func start() {
         if isAlive { return }
         activity = nil
         lastState = nil
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         cleanupLeftovers()
-        let initial = PoulsAttributes.ContentState(bpm: 0, zone: 0, percent: 0)
+        let initial = ZoneAttributes.ContentState(bpm: 0, zone: 0, range: "")
         do {
             activity = try Activity.request(
-                attributes: PoulsAttributes(),
+                attributes: ZoneAttributes(),
                 content: ActivityContent(state: initial, staleDate: Date().addingTimeInterval(30)),
                 pushType: nil
             )
@@ -42,24 +42,24 @@ final class LiveActivityController {
         }
     }
 
-    func update(bpm: Int, zone: Int, percent: Int) {
-        // Bloc balayé par l'utilisateur ou expiré : on l'oublie, il sera relancé au premier plan.
+    func update(bpm: Int, zone: Int, range: String) {
+        // Swiped away or expired: forget it, it restarts when the app opens.
         guard isAlive, let activity else {
             self.activity = nil
             lastState = nil
             return
         }
-        let state = PoulsAttributes.ContentState(bpm: bpm, zone: zone, percent: percent)
+        let state = ZoneAttributes.ContentState(bpm: bpm, zone: zone, range: range)
         let now = Date()
         let elapsed = now.timeIntervalSince(lastSent)
         let zoneChanged = lastState?.zone != zone
         let valueChanged = state != lastState
-        // Changement de zone : tout de suite. Nouvelle valeur : au plus une fois par seconde.
-        // Valeur identique : renvoyée toutes les 5 s, sinon l'écran verrouillé croirait le signal perdu.
+        // Zone change: right away. New value: at most once a second.
+        // Same value: resent every 5 s, or the Lock Screen would report a lost signal.
         guard zoneChanged || (valueChanged && elapsed >= 1) || elapsed >= 5 else { return }
         lastState = state
         lastSent = now
-        // Sans nouvelle valeur pendant 15 s, l'écran verrouillé affiche « Signal perdu ».
+        // After 15 s without an update the Lock Screen shows "Signal lost".
         let content = ActivityContent(state: state, staleDate: now.addingTimeInterval(15))
         Task { await activity.update(content) }
     }

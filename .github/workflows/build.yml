@@ -1,0 +1,33 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'LICENSE', 'LICENSES/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check zone logic
+        run: Tests/run.sh
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project BetterZone.xcodeproj -scheme BetterZone -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | grep -E 'error:|warning:|BUILD' 
+      - name: Package
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/BetterZone.app Payload/
+          zip -qry BetterZone.ipa Payload
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BetterZone-ipa
+          path: BetterZone.ipa
+          if-no-files-found: error

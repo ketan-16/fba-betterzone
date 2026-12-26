@@ -11,3 +11,5 @@ xcuserdata/
 # Builds (published in Releases instead)
 *.ipa
 Payload/
+
+results/

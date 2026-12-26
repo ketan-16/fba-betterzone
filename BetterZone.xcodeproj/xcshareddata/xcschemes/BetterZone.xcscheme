@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "2A8F6C570E99931FEACE95B6"
-               BuildableName = "Pouls.app"
-               BlueprintName = "Pouls"
-               ReferencedContainer = "container:Pouls.xcodeproj">
+               BuildableName = "BetterZone.app"
+               BlueprintName = "BetterZone"
+               ReferencedContainer = "container:BetterZone.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -43,9 +43,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "2A8F6C570E99931FEACE95B6"
-            BuildableName = "Pouls.app"
-            BlueprintName = "Pouls"
-            ReferencedContainer = "container:Pouls.xcodeproj">
+            BuildableName = "BetterZone.app"
+            BlueprintName = "BetterZone"
+            ReferencedContainer = "container:BetterZone.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -60,9 +60,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "2A8F6C570E99931FEACE95B6"
-            BuildableName = "Pouls.app"
-            BlueprintName = "Pouls"
-            ReferencedContainer = "container:Pouls.xcodeproj">
+            BuildableName = "BetterZone.app"
+            BlueprintName = "BetterZone"
+            ReferencedContainer = "container:BetterZone.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

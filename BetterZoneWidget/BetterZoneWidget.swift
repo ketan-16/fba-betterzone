@@ -3,21 +3,21 @@ import SwiftUI
 import ActivityKit
 
 @main
-struct PoulsWidgetBundle: WidgetBundle {
+struct BetterZoneWidgetBundle: WidgetBundle {
     var body: some Widget {
-        PoulsLiveActivity()
+        BetterZoneLiveActivity()
     }
 }
 
-struct PoulsLiveActivity: Widget {
+struct BetterZoneLiveActivity: Widget {
     var body: some WidgetConfiguration {
-        ActivityConfiguration(for: PoulsAttributes.self) { context in
+        ActivityConfiguration(for: ZoneAttributes.self) { context in
             LockScreenView(state: context.state, stale: context.isStale)
                 .activityBackgroundTint(Color.black.opacity(0.8))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let s = context.state
-            let color = Zone.accent(for: s.zone)
+            let color = Zone.color(s.zone)
             let waiting = s.bpm == 0
             let stale = context.isStale
             return DynamicIsland {
@@ -38,11 +38,11 @@ struct PoulsLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(stale ? L("Signal perdu", "Signal lost") : (waiting ? L("En attente", "Waiting") : Zone.all[s.zone].name))
+                        Text(stale ? "Signal lost" : (waiting ? "Waiting" : "Zone \(s.zone)"))
                             .font(.headline)
                             .foregroundStyle(stale ? Color.secondary : color)
                         if !stale && !waiting {
-                            Text(L("\(s.percent) % FC max", "\(s.percent)% max HR"))
+                            Text(s.range)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -75,13 +75,13 @@ struct PoulsLiveActivity: Widget {
     }
 }
 
-// MARK: - Écran verrouillé
+// MARK: - Lock Screen
 
 struct LockScreenView: View {
-    let state: PoulsAttributes.ContentState
+    let state: ZoneAttributes.ContentState
     let stale: Bool
 
-    private var color: Color { Zone.accent(for: state.zone) }
+    private var color: Color { Zone.color(state.zone) }
     private var waiting: Bool { state.bpm == 0 }
 
     var body: some View {
@@ -103,12 +103,14 @@ struct LockScreenView: View {
             Spacer(minLength: 0)
 
             VStack(alignment: .trailing, spacing: 6) {
-                Text(stale ? L("Signal perdu", "Signal lost") : (waiting ? L("En attente du pouls", "Waiting for heart rate") : Zone.all[state.zone].name))
+                Text(stale ? "Signal lost" : (waiting ? "Waiting for heart rate" : "Zone \(state.zone)"))
                     .font(.headline)
                     .foregroundStyle(stale ? Color.secondary : color)
                     .lineLimit(1)
                 if !stale && !waiting {
-                    Text(L("\(state.percent) % FC max", "\(state.percent)% max HR"))
+                    Text("\(Zone.name(state.zone)) · \(state.range)")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -122,17 +124,17 @@ struct LockScreenView: View {
     }
 }
 
-// MARK: - Barre des zones
+// MARK: - Zone bar
 
 struct ZoneBar: View {
     let current: Int?
 
     var body: some View {
         HStack(spacing: 4) {
-            ForEach(1..<Zone.all.count, id: \.self) { i in
+            ForEach(Zone.all, id: \.number) { z in
                 Capsule()
-                    .fill(Zone.all[i].color.opacity(current == i ? 1 : 0.25))
-                    .frame(height: current == i ? 8 : 5)
+                    .fill(z.color.opacity(current == z.number ? 1 : 0.25))
+                    .frame(height: current == z.number ? 8 : 5)
                     .frame(maxWidth: .infinity)
             }
         }

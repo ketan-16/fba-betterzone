@@ -2,29 +2,23 @@ import SwiftUI
 import Charts
 import CoreBluetooth
 
-// MARK: - Écran principal
+// MARK: - Main screen
 
 struct ContentView: View {
     @EnvironmentObject private var hr: HeartRateManager
-    @AppStorage(Profile.birthDateKey) private var birthDate: Double = 0
-    @AppStorage("customMaxHR") private var customMaxHR = 0
-    @AppStorage("keepAwake") private var keepAwake = true
-    @AppStorage("haptics") private var haptics = true
-    @AppStorage("liveActivity") private var liveActivity = true
+    @AppStorage(SettingsKey.voice) private var voiceOn = true
+    @AppStorage(SettingsKey.keepAwake) private var keepAwake = true
+    @AppStorage(SettingsKey.haptics) private var haptics = true
+    @AppStorage(SettingsKey.liveActivity) private var liveActivity = true
 
-    @State private var showOnboarding = false
+    @State private var showSetup = false
     @State private var showDevices = false
     @State private var showSettings = false
     @State private var confirmReset = false
     @State private var range: ChartRange = .twoMinutes
 
-    private var age: Int { Profile.age(from: birthDate) }
-    private var maxHR: Int { customMaxHR > 0 ? customMaxHR : Zone.estimatedMaxHR(age: age) }
-    private var zoneIndex: Int { hr.bpm == nil ? 0 : hr.zone }
-    private var zone: Zone { Zone.all[zoneIndex] }
     private var accent: Color {
-        guard hr.bpm != nil else { return Color(white: 0.45) }
-        return zoneIndex == 0 ? .red : zone.color
+        hr.bpm == nil ? Color(white: 0.45) : Zone.color(hr.zone)
     }
     private var isConnected: Bool {
         if case .connected = hr.state { return true }
@@ -37,7 +31,7 @@ struct ContentView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     hero
-                    ZoneGauge(current: hr.bpm == nil ? nil : zoneIndex)
+                    ZoneGauge(current: hr.bpm == nil ? nil : hr.zone)
                     chartCard
                     statsGrid
                     zonesCard
@@ -51,10 +45,16 @@ struct ContentView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { statusPill }
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button { voiceOn.toggle() } label: {
+                        Image(systemName: voiceOn ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                    }
+                    .accessibilityLabel(voiceOn ? "Turn voice off" : "Turn voice on")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { showSettings = true } label: {
                         Image(systemName: "gearshape.fill")
                     }
-                    .accessibilityLabel(L("Réglages", "Settings"))
+                    .accessibilityLabel("Settings")
                 }
             }
             .sheet(isPresented: $showDevices) {
@@ -63,36 +63,37 @@ struct ContentView: View {
             .sheet(isPresented: $showSettings) {
                 SettingsSheet().environmentObject(hr)
             }
-            .fullScreenCover(isPresented: $showOnboarding) {
-                OnboardingView { date in
-                    birthDate = date.timeIntervalSince1970
-                    showOnboarding = false
+            .fullScreenCover(isPresented: $showSetup) {
+                NavigationStack {
+                    ZoneLimitsEditor(current: nil) { limits in
+                        hr.save(limits)
+                        showSetup = false
+                    }
                 }
             }
             .onAppear {
-                if birthDate == 0 { showOnboarding = true }
+                if hr.limits == nil { showSetup = true }
             }
-            .confirmationDialog(L("Remettre la séance à zéro ?", "Reset the session?"),
+            .confirmationDialog("Reset the session?",
                                 isPresented: $confirmReset,
                                 titleVisibility: .visible) {
-                Button(L("Remettre à zéro", "Reset"), role: .destructive) { hr.resetSession() }
+                Button("Reset", role: .destructive) { hr.resetSession() }
             } message: {
-                Text(L("La courbe, les statistiques et le temps par zone seront effacés.", "The chart, stats and time in zones will be cleared."))
+                Text("The chart, stats and time in zones will be cleared.")
             }
         }
         .preferredColorScheme(.dark)
         .tint(.red)
-        .sensoryFeedback(trigger: zoneIndex) { _, _ in
-            (haptics && hr.bpm != nil) ? .impact(weight: .medium) : nil
+        .sensoryFeedback(trigger: hr.steadyZone) { _, new in
+            (haptics && new != nil) ? .impact(weight: .medium) : nil
         }
-        .onChange(of: maxHR, initial: true) { hr.maxHR = maxHR }
         .onChange(of: liveActivity) { hr.setLiveActivity(enabled: liveActivity) }
         .onChange(of: keepAwake && isConnected, initial: true) { _, on in
             UIApplication.shared.isIdleTimerDisabled = on
         }
     }
 
-    // MARK: Chiffre principal
+    // MARK: Main number
 
     private var hero: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -131,34 +132,35 @@ struct ContentView: View {
 
     private func subtitle(stale: Bool) -> String {
         switch hr.state {
-        case .bluetoothOff: return L("Activez le Bluetooth", "Turn on Bluetooth")
-        case .unauthorized: return L("Autorisez le Bluetooth dans Réglages › Pouls", "Allow Bluetooth in Settings › Pouls")
-        case .idle, .scanning: return L("Connectez votre Fitbit pour commencer", "Connect your Fitbit to start")
-        case .connecting: return L("Connexion en cours…", "Connecting…")
+        case .bluetoothOff: return "Turn on Bluetooth"
+        case .unauthorized: return "Allow Bluetooth in Settings › BetterZone"
+        case .idle, .scanning: return "Connect your Fitbit to start"
+        case .connecting: return "Connecting…"
         case .connected:
-            if stale && hr.lastUpdate != nil && hr.bpm != nil { return L("Signal perdu, rapprochez le bracelet", "Signal lost, move the band closer") }
+            if stale && hr.lastUpdate != nil && hr.bpm != nil { return "Signal lost, move the band closer" }
             guard let b = hr.bpm else {
                 if let since = hr.connectedAt, Date().timeIntervalSince(since) > 10 {
-                    return L("Aucun pouls reçu : activez le partage de fréquence cardiaque dans Google Health", "No heart rate yet: turn on heart rate sharing in Google Health")
+                    return "No heart rate yet: turn on heart rate sharing in Google Health"
                 }
-                return L("En attente du pouls…", "Waiting for heart rate…")
+                return "Waiting for heart rate…"
             }
-            let pct = Int(Double(b) / Double(maxHR) * 100)
-            return L("\(zone.name) · \(pct) % FC max", "\(zone.name) · \(pct)% of max HR")
+            guard let limits = hr.limits else { return "Set your zones in Settings" }
+            let zone = limits.zone(for: b)
+            return "Zone \(zone) · \(Zone.name(zone)) · \(limits.rangeText(zone))"
         }
     }
 
-    // MARK: État de connexion
+    // MARK: Connection status
 
     private var statusPill: some View {
         let (text, color): (String, Color) = {
             switch hr.state {
-            case .connected:           return (L("Connecté", "Connected"), .green)
-            case .connecting:          return (L("Connexion…", "Connecting…"), .orange)
-            case .scanning:            return (L("Recherche…", "Searching…"), .orange)
-            case .idle:                return (L("Non connecté", "Not connected"), .gray)
-            case .bluetoothOff:        return (L("Bluetooth coupé", "Bluetooth off"), .red)
-            case .unauthorized:        return (L("Bluetooth refusé", "Bluetooth denied"), .red)
+            case .connected:           return ("Connected", .green)
+            case .connecting:          return ("Connecting…", .orange)
+            case .scanning:            return ("Searching…", .orange)
+            case .idle:                return ("Not connected", .gray)
+            case .bluetoothOff:        return ("Bluetooth off", .red)
+            case .unauthorized:        return ("Bluetooth denied", .red)
             }
         }()
         return HStack(spacing: 6) {
@@ -168,7 +170,7 @@ struct ContentView: View {
         .foregroundStyle(Color.secondary)
     }
 
-    // MARK: Courbe (glisser pour changer de période)
+    // MARK: Chart (swipe to change period)
 
     private var chartCard: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -213,14 +215,14 @@ struct ContentView: View {
             let data = chartPoints(r)
             Chart(data) { p in
                 if r == .twoMinutes {
-                    AreaMark(x: .value("Heure", p.date),
-                             yStart: .value("Bas", 40),
+                    AreaMark(x: .value("Time", p.date),
+                             yStart: .value("Low", 40),
                              yEnd: .value("BPM", p.bpm))
                         .interpolationMethod(.catmullRom)
                         .foregroundStyle(LinearGradient(colors: [accent.opacity(0.35), accent.opacity(0)],
                                                         startPoint: .top, endPoint: .bottom))
                 }
-                LineMark(x: .value("Heure", p.date),
+                LineMark(x: .value("Time", p.date),
                          y: .value("BPM", p.bpm),
                          series: .value("Segment", p.segment))
                     .interpolationMethod(.catmullRom)
@@ -228,7 +230,7 @@ struct ContentView: View {
                     .foregroundStyle(accent)
             }
             .chartXScale(domain: ctx.date.addingTimeInterval(-r.span)...ctx.date)
-            .chartYScale(domain: 40...max(200, maxHR))
+            .chartYScale(domain: 40...max(200, (hr.maxBPM ?? 0) + 10))
             .chartXAxis {
                 AxisMarks(values: .stride(by: r.strideUnit, count: r.strideCount)) { _ in
                     AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
@@ -266,7 +268,7 @@ struct ContentView: View {
         }
     }
 
-    /// Coupe la courbe là où il manque des données, au lieu de relier les trous.
+    /// Breaks the line where data is missing instead of joining the gaps.
     private func chartPoints(_ r: ChartRange) -> [ChartPoint] {
         var segment = 0
         var last: Date?
@@ -283,10 +285,10 @@ struct ContentView: View {
         let values = rawPoints(range).map(\.bpm)
         guard !values.isEmpty, let mx = values.max() else { return "" }
         let avg = Int((Double(values.reduce(0, +)) / Double(values.count)).rounded())
-        return L("moy. \(avg) · max \(mx)", "avg \(avg) · max \(mx)")
+        return "avg \(avg) · max \(mx)"
     }
 
-    // MARK: Statistiques
+    // MARK: Stats
 
     private var statsGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12),
@@ -294,33 +296,32 @@ struct ContentView: View {
                   spacing: 12) {
             StatTile(label: "Minimum", value: hr.minBPM.map(String.init) ?? "--", unit: "bpm")
             StatTile(label: "Maximum", value: hr.maxBPM.map(String.init) ?? "--", unit: "bpm")
-            StatTile(label: L("Moyenne", "Average"), value: hr.avgBPM.map(String.init) ?? "--", unit: "bpm")
+            StatTile(label: "Average", value: hr.avgBPM.map(String.init) ?? "--", unit: "bpm")
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
                 let end = isConnected ? ctx.date : (hr.lastUpdate ?? ctx.date)
-                StatTile(label: L("Durée", "Duration"),
+                StatTile(label: "Duration",
                          value: hr.sessionStart.map { formatDuration(end.timeIntervalSince($0)) } ?? "0:00",
                          unit: nil)
             }
         }
     }
 
-    // MARK: Temps par zone
+    // MARK: Time in zones
 
     private var zonesCard: some View {
         let total = max(hr.zoneSeconds.reduce(0, +), 1)
-        return Card(title: L("Temps par zone", "Time in zones")) {
+        return Card(title: "Time in zones") {
             VStack(spacing: 14) {
-                ForEach(Array((1..<Zone.all.count).reversed()), id: \.self) { i in
-                    let z = Zone.all[i]
-                    let seconds = hr.zoneSeconds[i]
+                ForEach(Zone.all.reversed(), id: \.number) { z in
+                    let seconds = hr.zoneSeconds[z.number]
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(z.name).font(.subheadline.weight(.medium))
-                            Text(L("\(Int((z.lower * Double(maxHR)).rounded())) bpm et +", "\(Int((z.lower * Double(maxHR)).rounded()))+ bpm"))
+                            Text("Zone \(z.number) · \(z.name)").font(.subheadline.weight(.medium))
+                            Text(hr.limits?.rangeText(z.number) ?? "")
                                 .font(.caption)
                                 .foregroundStyle(Color.secondary)
                         }
-                        .frame(width: 120, alignment: .leading)
+                        .frame(width: 140, alignment: .leading)
                         GeometryReader { g in
                             ZStack(alignment: .leading) {
                                 Capsule().fill(Color.white.opacity(0.08))
@@ -340,7 +341,7 @@ struct ContentView: View {
         }
     }
 
-    // MARK: Barre d'actions
+    // MARK: Action bar
 
     private var actionBar: some View {
         HStack(spacing: 12) {
@@ -364,7 +365,7 @@ struct ContentView: View {
             .buttonBorderShape(.circle)
             .tint(.white)
             .disabled(hr.sessionStart == nil)
-            .accessibilityLabel(L("Remettre à zéro", "Reset"))
+            .accessibilityLabel("Reset")
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
@@ -372,9 +373,9 @@ struct ContentView: View {
     }
 
     private var primaryTitle: String {
-        if isConnected { return L("Déconnecter", "Disconnect") }
-        if hr.state == .connecting { return L("Annuler", "Cancel") }
-        return L("Connecter la Fitbit", "Connect Fitbit")
+        if isConnected { return "Disconnect" }
+        if hr.state == .connecting { return "Cancel" }
+        return "Connect Fitbit"
     }
 
     private func primaryAction() {
@@ -382,7 +383,7 @@ struct ContentView: View {
     }
 }
 
-// MARK: - Périodes de la courbe
+// MARK: - Chart periods
 
 struct ChartPoint: Identifiable {
     let id: Int
@@ -396,9 +397,9 @@ enum ChartRange: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .twoMinutes: return L("2 dernières minutes", "Last 2 minutes")
-        case .hour:       return L("Dernière heure", "Last hour")
-        case .day:        return L("Dernières 24 h", "Last 24 hours")
+        case .twoMinutes: return "Last 2 minutes"
+        case .hour:       return "Last hour"
+        case .day:        return "Last 24 hours"
         }
     }
     var span: TimeInterval {
@@ -408,7 +409,7 @@ enum ChartRange: Int, CaseIterable {
         case .day:        return 86400
         }
     }
-    /// Au-delà de cet écart entre deux points, la courbe est coupée.
+    /// A longer gap between two points breaks the line.
     var maxGap: TimeInterval {
         switch self {
         case .twoMinutes: return 10
@@ -432,24 +433,24 @@ enum ChartRange: Int, CaseIterable {
     }
     var emptyText: String {
         switch self {
-        case .twoMinutes: return L("La courbe apparaîtra ici", "The chart will appear here")
-        case .hour:       return L("La dernière heure se remplit au fil de la séance", "The last hour fills in as you train")
-        case .day:        return L("L'historique se remplit quand Pouls est connecté", "History fills in while Pouls is connected")
+        case .twoMinutes: return "The chart will appear here"
+        case .hour:       return "The last hour fills in as you train"
+        case .day:        return "History fills in while BetterZone is connected"
         }
     }
 }
 
-// MARK: - Jauge des zones
+// MARK: - Zone gauge
 
 struct ZoneGauge: View {
     let current: Int?
 
     var body: some View {
         HStack(spacing: 6) {
-            ForEach(1..<Zone.all.count, id: \.self) { i in
+            ForEach(Zone.all.map(\.number), id: \.self) { i in
                 VStack(spacing: 6) {
                     Capsule()
-                        .fill(Zone.all[i].color.opacity(current == i ? 1 : 0.22))
+                        .fill(Zone.color(i).opacity(current == i ? 1 : 0.22))
                         .frame(height: current == i ? 10 : 6)
                     Text("Z\(i)")
                         .font(.caption2.weight(.semibold))
@@ -464,7 +465,7 @@ struct ZoneGauge: View {
     }
 }
 
-// MARK: - Composants
+// MARK: - Components
 
 struct Card<Content: View>: View {
     let title: String
@@ -512,7 +513,7 @@ struct StatTile: View {
     }
 }
 
-// MARK: - Choix du capteur
+// MARK: - Sensor picker
 
 struct DeviceSheet: View {
     @EnvironmentObject private var hr: HeartRateManager
@@ -531,7 +532,7 @@ struct DeviceSheet: View {
                                 Image(systemName: "heart.circle.fill")
                                     .font(.title2)
                                     .foregroundStyle(.red)
-                                Text(p.name ?? L("Capteur sans nom", "Unnamed sensor"))
+                                Text(p.name ?? "Unnamed sensor")
                                     .foregroundStyle(Color.primary)
                                 Spacer()
                                 Image(systemName: "chevron.right")
@@ -543,19 +544,19 @@ struct DeviceSheet: View {
                     if hr.found.isEmpty {
                         HStack(spacing: 12) {
                             ProgressView()
-                            Text(L("Recherche des capteurs…", "Searching for sensors…"))
+                            Text("Searching for sensors…")
                                 .foregroundStyle(Color.secondary)
                         }
                     }
                 } footer: {
-                    Text(L("La Fitbit n'apparaît pas ? Activez le partage de fréquence cardiaque dans l'app Google Health et gardez le bracelet près de l'iPhone.", "Can't see your Fitbit? Turn on heart rate sharing in the Google Health app and keep the band close to your iPhone."))
+                    Text("Can't see your Fitbit? Turn on heart rate sharing in the Google Health app and keep the band close to your iPhone.")
                 }
             }
-            .navigationTitle(L("Choisir le capteur", "Choose a sensor"))
+            .navigationTitle("Choose a sensor")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Annuler", "Cancel")) { dismiss() }
+                    Button("Cancel") { dismiss() }
                 }
             }
         }
@@ -566,87 +567,83 @@ struct DeviceSheet: View {
     }
 }
 
-// MARK: - Réglages
+// MARK: - Settings
 
 struct SettingsSheet: View {
     @EnvironmentObject private var hr: HeartRateManager
     @Environment(\.dismiss) private var dismiss
     @State private var confirmClear = false
-    @AppStorage(Profile.birthDateKey) private var birthDate: Double = 0
-    @AppStorage("customMaxHR") private var customMaxHR = 0
-    @AppStorage("keepAwake") private var keepAwake = true
-    @AppStorage("haptics") private var haptics = true
-    @AppStorage("liveActivity") private var liveActivity = true
-
-    private var age: Int { Profile.age(from: birthDate) }
-
-    private var birthBinding: Binding<Date> {
-        Binding(get: { birthDate > 0 ? Date(timeIntervalSince1970: birthDate) : Profile.defaultBirthDate },
-                set: { birthDate = $0.timeIntervalSince1970 })
-    }
-
-    private var useCustom: Binding<Bool> {
-        Binding(get: { customMaxHR > 0 },
-                set: { customMaxHR = $0 ? Zone.estimatedMaxHR(age: age) : 0 })
-    }
+    @State private var editZones = false
+    @AppStorage(SettingsKey.voice) private var voiceOn = true
+    @AppStorage(SettingsKey.headphonesOnly) private var headphonesOnly = true
+    @AppStorage(SettingsKey.holdSeconds) private var holdSeconds = 5
+    @AppStorage(SettingsKey.keepAwake) private var keepAwake = true
+    @AppStorage(SettingsKey.haptics) private var haptics = true
+    @AppStorage(SettingsKey.liveActivity) private var liveActivity = true
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    DatePicker(L("Date de naissance", "Date of birth"),
-                               selection: birthBinding,
-                               in: Profile.birthRange,
-                               displayedComponents: .date)
-                    LabeledContent(L("Âge", "Age"), value: L("\(age) ans", "\(age) years"))
-                    Toggle(L("FC max personnalisée", "Custom max HR"), isOn: useCustom)
-                    if customMaxHR > 0 {
-                        Stepper(L("FC max : \(customMaxHR) bpm", "Max HR: \(customMaxHR) bpm"), value: $customMaxHR, in: 120...230)
+                    Toggle("Speak zone changes", isOn: $voiceOn)
+                    Toggle("Only through headphones", isOn: $headphonesOnly)
+                    Picker("Speak after", selection: $holdSeconds) {
+                        ForEach([3, 5, 10], id: \.self) { Text("\($0) seconds in the zone").tag($0) }
                     }
+                    Button("Test voice") { hr.voice.say(.zone(2), test: true) }
                 } header: {
-                    Text(L("Fréquence cardiaque max", "Max heart rate"))
+                    Text("Voice")
                 } footer: {
-                    Text(customMaxHR > 0
-                         ? L("Les zones sont calculées à partir de la FC max que vous avez saisie.",
-                             "Zones are based on the max heart rate you entered.")
-                         : L("FC max estimée : \(Zone.estimatedMaxHR(age: age)) bpm (208 − 0,7 × âge, formule de Tanaka). Si vous connaissez la vôtre, saisissez-la pour des zones plus justes.",
-                             "Estimated max HR: \(Zone.estimatedMaxHR(age: age)) bpm (208 − 0.7 × age, Tanaka formula). If you know yours, enter it for more accurate zones."))
+                    Text("Sound is going to: \(hr.voice.outputName). Play some music and tap Test voice: the music should dip while it speaks.")
                 }
 
                 Section {
-                    Toggle(L("Pouls sur l'écran verrouillé", "Heart rate on Lock Screen"), isOn: $liveActivity)
-                    Toggle(L("Garder l'écran allumé", "Keep screen awake"), isOn: $keepAwake)
-                    Toggle(L("Vibrer au changement de zone", "Vibrate on zone change"), isOn: $haptics)
+                    ForEach(Zone.all, id: \.number) { z in
+                        LabeledContent("Zone \(z.number) · \(z.name)", value: hr.limits?.rangeText(z.number) ?? "Not set")
+                    }
+                    Button("Edit zones") { editZones = true }
                 } header: {
-                    Text(L("Pendant la séance", "During the session"))
+                    Text("Zones")
                 } footer: {
-                    Text(L("Le pouls s'affiche sur l'écran verrouillé et dans la Dynamic Island dès que la Fitbit est connectée.", "Your heart rate shows on the Lock Screen and in the Dynamic Island as soon as your Fitbit is connected."))
+                    Text("Google Health can adjust your zones over time. If the two apps stop matching, update them here.")
+                }
+
+                Section("During a session") {
+                    Toggle("Heart rate on Lock Screen", isOn: $liveActivity)
+                    Toggle("Keep screen awake", isOn: $keepAwake)
+                    Toggle("Vibrate on zone change (app open)", isOn: $haptics)
                 }
 
                 Section {
-                    Button(L("Effacer l'historique", "Clear history"), role: .destructive) { confirmClear = true }
+                    Button("Clear history", role: .destructive) { confirmClear = true }
                 } header: {
-                    Text(L("Historique", "History"))
+                    Text("History")
                 } footer: {
-                    Text(L("Les courbes 1 h et 24 h contiennent les moments où Pouls était connecté à la Fitbit.", "The 1 h and 24 h charts include the times Pouls was connected to your Fitbit."))
+                    Text("The charts only cover times BetterZone was connected. Nothing is saved to Apple Health or Google Health.")
                 }
 
                 Section("Fitbit Air") {
-                    Text(L("Activez le partage de fréquence cardiaque dans Google Health avant la séance, et coupez-le après pour économiser la batterie. Pouls se reconnecte tout seul au dernier bracelet utilisé.", "Turn on heart rate sharing in Google Health before your session, and turn it off afterwards to save battery. Pouls reconnects automatically to the last band used."))
+                    Text("Turn on heart rate sharing in Google Health before your session, and turn it off afterwards to save battery. BetterZone reconnects on its own to the last band used.")
                         .font(.footnote)
                         .foregroundStyle(Color.secondary)
                 }
             }
-            .navigationTitle(L("Réglages", "Settings"))
+            .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
-            .confirmationDialog(L("Effacer l'historique des 24 dernières heures ?", "Clear the last 24 hours of history?"),
+            .navigationDestination(isPresented: $editZones) {
+                ZoneLimitsEditor(current: hr.limits) { limits in
+                    hr.save(limits)
+                    editZones = false
+                }
+            }
+            .confirmationDialog("Clear the last 24 hours of history?",
                                 isPresented: $confirmClear,
                                 titleVisibility: .visible) {
-                Button(L("Effacer", "Clear"), role: .destructive) { hr.clearHistory() }
+                Button("Clear", role: .destructive) { hr.clearHistory() }
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("OK") { dismiss() }
+                    Button("Done") { dismiss() }
                 }
             }
         }
@@ -654,104 +651,7 @@ struct SettingsSheet: View {
     }
 }
 
-// MARK: - Profil
-
-enum Profile {
-    static let birthDateKey = "birthDate"
-
-    /// Âge en années révolues, recalculé à chaque affichage (suit les anniversaires).
-    static func age(from birth: Double, now: Date = Date()) -> Int {
-        guard birth > 0 else { return 30 }
-        let date = Date(timeIntervalSince1970: birth)
-        let years = Calendar.current.dateComponents([.year], from: date, to: now).year ?? 30
-        return min(max(years, 10), 110)
-    }
-
-    /// Date proposée par défaut : déduite de l'ancien réglage d'âge s'il existe, sinon 30 ans.
-    static var defaultBirthDate: Date {
-        let legacy = UserDefaults.standard.integer(forKey: "age")
-        let years = legacy > 0 ? legacy : 30
-        return Calendar.current.date(byAdding: .year, value: -years, to: Date()) ?? Date()
-    }
-
-    static var birthRange: ClosedRange<Date> {
-        let cal = Calendar.current
-        let earliest = cal.date(from: DateComponents(year: 1920, month: 1, day: 1)) ?? .distantPast
-        let latest = cal.date(byAdding: .year, value: -10, to: Date()) ?? Date()
-        return earliest...latest
-    }
-}
-
-// MARK: - Premier lancement
-
-struct OnboardingView: View {
-    let onDone: (Date) -> Void
-    @State private var date = Profile.defaultBirthDate
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Spacer(minLength: 24)
-
-            Image(systemName: "heart.fill")
-                .font(.system(size: 56, weight: .semibold))
-                .foregroundStyle(.red)
-                .padding(.bottom, 20)
-
-            Text(L("Bienvenue dans Pouls", "Welcome to Pouls"))
-                .font(.system(size: 32, weight: .bold, design: .rounded))
-                .multilineTextAlignment(.center)
-
-            Text(L("Votre date de naissance sert à calculer votre fréquence cardiaque maximale et vos zones. Votre âge se met à jour tout seul à chaque anniversaire.", "Your date of birth is used to calculate your maximum heart rate and your zones. Your age updates automatically on each birthday."))
-                .font(.body)
-                .foregroundStyle(Color.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.top, 10)
-                .padding(.horizontal, 8)
-
-            DatePicker(L("Date de naissance", "Date of birth"),
-                       selection: $date,
-                       in: Profile.birthRange,
-                       displayedComponents: .date)
-                .datePickerStyle(.wheel)
-                .labelsHidden()
-                .padding(.top, 24)
-
-            Text(L("FC max estimée : \(Zone.estimatedMaxHR(age: Profile.age(from: date.timeIntervalSince1970))) bpm",
-                   "Estimated max HR: \(Zone.estimatedMaxHR(age: Profile.age(from: date.timeIntervalSince1970))) bpm"))
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Color.secondary)
-                .monospacedDigit()
-
-            Spacer(minLength: 24)
-
-            Button {
-                onDone(date)
-            } label: {
-                Text(L("Continuer", "Continue"))
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 44)
-            }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .tint(.red)
-            .controlSize(.large)
-
-            Text(L("Modifiable à tout moment dans les Réglages.", "You can change it anytime in Settings."))
-                .font(.footnote)
-                .foregroundStyle(Color.secondary)
-                .padding(.top, 12)
-        }
-        .padding(.horizontal, 24)
-        .padding(.bottom, 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black.ignoresSafeArea())
-        .preferredColorScheme(.dark)
-        .interactiveDismissDisabled()
-    }
-}
-
-// MARK: - Utilitaires
+// MARK: - Helpers
 
 func formatDuration(_ s: TimeInterval) -> String {
     let t = max(0, Int(s))
