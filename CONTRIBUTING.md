@@ -7,7 +7,7 @@ Bug reports and small, focused pull requests are welcome.
 - `Tests/run.sh` checks the zone logic. It only needs the Swift compiler.
 - `Tests/simulator.sh` plays a simulated workout in the iPhone Simulator and compares what was spoken. It needs Xcode.
 - `Scripts/package.sh` builds the unsigned IPAs. It needs Xcode.
-- `Scripts/screenshots.sh` retakes the README screenshots. It needs Xcode.
+- `Scripts/screenshots.sh` takes the raw README screenshots. It needs Xcode.
 
 No Xcode? Push to a branch and open a pull request. GitHub Actions builds it for you, and the simulator check and
 screenshots can be started from the Actions tab.

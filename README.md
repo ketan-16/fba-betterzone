@@ -1,44 +1,144 @@
-# BetterZone
+<p align="center">
+  <img src="docs/banner.png" alt="BetterZone: hear your heart rate zone" width="100%">
+</p>
 
-An iPhone app that says your heart rate zone in your headphones when it changes, using a Fitbit Air.
+<p align="center">
+  <a href="https://github.com/ketan-16/fba-betterzone/actions/workflows/build.yml"><img src="https://github.com/ketan-16/fba-betterzone/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
+  <img src="https://img.shields.io/badge/iOS-17%2B-0a84ff" alt="iOS 17 or later">
+  <img src="https://img.shields.io/badge/Swift-SwiftUI-ff9f0a" alt="Swift and SwiftUI">
+  <img src="https://img.shields.io/badge/dependencies-none-30d158" alt="No dependencies">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.0-ff453a" alt="License: MITNC-1.0"></a>
+</p>
 
-It only listens to the band over Bluetooth. Google Health keeps recording the workout, and BetterZone
-saves nothing to Google Health or Apple Health.
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#use-it">Use it</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#questions">Questions</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
-## What it does
+The Fitbit Air has no screen, so checking your heart rate zone in the middle of a run means reaching for your phone.
+BetterZone says it in your headphones instead: **"Zone 3"**, over your music, when your zone changes.
 
-- Says "Zone 3" over your music once you have held a new zone for 5 seconds (3 or 10 if you prefer)
-- Stays quiet when you bounce around a zone limit
-- Says so when the heart rate signal is lost and when it returns
-- Shows heart rate and zone on the Lock Screen and in the Dynamic Island
-- Speaks only through headphones, unless you change that in Settings
+Google Health keeps recording the workout. BetterZone only listens to the band.
+
+## Screenshots
+
+| Live zone | Lock Screen | Settings |
+|:---:|:---:|:---:|
+| <img src="docs/screens/zone2.png" width="240" alt="Main screen showing 130 bpm in zone 2, with a chart of the last two minutes"> | <img src="docs/screens/lock.png" width="240" alt="Lock Screen showing heart rate and zone 3"> | <img src="docs/screens/settings.png" width="240" alt="Settings for voice prompts and zone limits"> |
+
+## What you hear
+
+| When | You hear |
+|---|---|
+| You hold a new zone for 5 seconds | "Zone 3" |
+| Your heart rate bounces around a limit | Nothing |
+| You climb straight from zone 1 to zone 3 | "Zone 3", without zone 2 on the way |
+| Readings stop for about 12 seconds | "Heart rate signal lost" |
+| Readings return | "Heart rate is back" |
+
+Music dips while it speaks, then comes back up. The wait can be 3, 5 or 10 seconds.
+
+## More than a voice
+
+- **Your zones.** Enter the limits you see in Google Health, or let BetterZone work them out from your age and resting
+  heart rate using [Google's published method](https://support.google.com/fitbit/answer/14237938).
+- **At a glance.** Heart rate and zone on the Lock Screen and in the Dynamic Island.
+- **Polite.** By default it speaks only through headphones, never the phone's speaker.
+- **Private.** No account, no analytics, no network code. Nothing is written to Google Health or Apple Health.
 
 ## Install
 
-1. Open the latest **Build** run under the repo's Actions tab and download **BetterZone-ipa**.
-2. Unzip it and install `BetterZone.ipa` with Impactor. Keep the app extension: it is the Lock Screen display.
+You need an iPhone on iOS 17 or later and a sideloading app such as [Impactor](https://github.com/claration/impactor).
 
-An app signed with a free Apple ID stops opening after 7 days and has to be installed again.
+1. Download an IPA from the [latest release](https://github.com/ketan-16/fba-betterzone/releases/latest).
+2. Open it in Impactor and install it on your iPhone.
+3. If iOS won't open the app, trust your account in **Settings > General > VPN & Device Management**.
 
-## Use
+| File | Lock Screen display | App IDs needed |
+|---|:---:|:---:|
+| `BetterZone.ipa` | Yes | 2 |
+| `BetterZone-1ID.ipa` | No | 1 |
 
-1. In Google Health, go to **Connections > Fitbit Air > Share heart rate** and turn it on.
-2. Open BetterZone and enter where your zones start.
-3. Tap **Connect Fitbit** and pick the band.
-4. Start your workout in Google Health as usual, then lock the phone.
-5. When you finish, tap **Disconnect** and turn sharing off to save the band's battery.
+> [!NOTE]
+> A free Apple ID can create 10 App IDs every 7 days, and its apps stop opening after 7 days until you install them
+> again. If you see "maximum App ID limit", try the 1ID file, use another Apple ID, or wait for older IDs to expire.
 
-## Development
+## Use it
 
-- `Tests/run.sh` checks the zone logic. It needs the Swift compiler, not Xcode.
-- `Tests/simulator.sh` runs a simulated workout in the iPhone Simulator and checks what was spoken. It needs Xcode.
-  On GitHub: **Actions > Simulator check > Run workflow**.
+1. In Google Health, open **Connections > Fitbit Air > Share heart rate** and turn it on.
+2. Open BetterZone and enter your zones. You only do this once.
+3. Tap **Connect Fitbit** and pick your band.
+4. Start your workout in Google Health as usual, and lock your phone.
+5. Afterwards, tap **Disconnect** and turn sharing off to save the band's battery.
+
+To check the sound first, play some music and tap **Settings > Test voice**.
+
+## How it works
+
+```mermaid
+flowchart LR
+    band["Fitbit Air"] -- "Bluetooth" --> health["Google Health<br>records the workout"]
+    band -- "Bluetooth heart rate" --> app["BetterZone"]
+    app --> tracker{"New zone held<br>for 5 seconds?"}
+    tracker -- "yes" --> voice["Zone 3<br>in your headphones"]
+    app --> lock["Lock Screen and<br>Dynamic Island"]
+```
+
+The band shares its heart rate over the standard Bluetooth heart rate service, the one chest straps use. BetterZone
+subscribes to it and keeps running with the screen locked. The voice prompts are prepared on your phone the first time
+you open the app.
+
+## Status
+
+Version 0.1.0 is an early release. A simulated workout in the iPhone Simulator passes, covering every zone and a lost
+signal. **It has not been confirmed with a real Fitbit Air yet**, including alongside a Google Health workout.
+
+## Questions
+
+<details>
+<summary><b>Will it interfere with my Google Health workout?</b></summary>
+<br>
+It shouldn't. BetterZone only reads the heart rate the band shares, and never writes to Google Health. Check that your
+first saved workout has no gaps.
+</details>
+
+<details>
+<summary><b>Does it work with other heart rate monitors?</b></summary>
+<br>
+It should work with any monitor that uses the standard Bluetooth heart rate service, such as most chest straps. None have
+been tested.
+</details>
+
+<details>
+<summary><b>Why isn't this a web app?</b></summary>
+<br>
+Safari and Home Screen web apps on iPhone can't use Bluetooth, and iOS pauses them when the screen locks.
+</details>
+
+<details>
+<summary><b>The zone doesn't match Google Health. Why?</b></summary>
+<br>
+Google Health can adjust your zones over time. Compare the limits and update them in <b>Settings > Edit zones</b>.
+BetterZone also waits a few seconds before it speaks.
+</details>
+
+<details>
+<summary><b>It can't find my band.</b></summary>
+<br>
+Turn <b>Share heart rate</b> off and on again in Google Health, and keep the band close to your phone.
+</details>
+
+## Credits
+
+BetterZone is built on [Pouls](https://github.com/RezeGH/Pouls) by Youcef Afane, which reads the Fitbit Air and shows it
+on the Lock Screen. BetterZone adds the voice, your own zone limits and lost-signal alerts.
 
 ## License
 
-BetterZone is under [MITNC-1.0](LICENSE) (MIT + NO CLAUDE). It is source-available, not OSI open source.
-
-It is built on [Pouls](https://github.com/RezeGH/Pouls) by Youcef Afane. Code from Pouls stays under its
+[MITNC-1.0](LICENSE) (MIT + NO CLAUDE). It is source-available, not OSI open source. Code from Pouls stays under its
 original [MIT license](LICENSES/Pouls-MIT.txt).
 
 BetterZone is not a medical device and is not affiliated with Google or Fitbit.
