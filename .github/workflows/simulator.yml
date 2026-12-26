@@ -1,10 +1,16 @@
 name: Simulator check
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Mac to run on. Try the other one when GitHub is busy.
+        type: choice
+        options: [macos-latest, macos-26]
 permissions:
   contents: read
 jobs:
   simulator:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
