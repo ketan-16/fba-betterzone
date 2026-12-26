@@ -32,7 +32,7 @@ shot() { # name, seconds to settle, launch arguments
 }
 xcrun simctl launch "$device" $app > /dev/null; sleep 5   # the first launch is slower
 xcrun simctl io "$device" screenshot $out/start.png 2> /dev/null
-shot connect 5 -demoBPM -1
+shot connect 5 -demoIdle YES
 shot zone2 6 -demoBPM 126
 shot zone3 6 -demoBPM 148
 shot zone4 6 -demoBPM 168

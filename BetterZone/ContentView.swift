@@ -353,7 +353,7 @@ struct ContentView: View {
             Button(action: primaryAction) {
                 Label(primaryTitle, systemImage: busy ? "xmark" : "dot.radiowaves.left.and.right")
                     .font(.headline)
-                    .foregroundStyle(blocked ? Color.secondary : busy ? Color.primary : Color(.systemBackground))
+                    .foregroundStyle(busy || blocked ? Color.primary : Color(.systemBackground))
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)
             }
