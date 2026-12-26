@@ -106,6 +106,8 @@ final class HeartRateManager: NSObject, ObservableObject {
         central = CBCentralManager(delegate: self, queue: nil)
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-simulate") { simulate() }
+        let demo = UserDefaults.standard.integer(forKey: "demoBPM")
+        if demo > 0 { showDemo(around: demo) }
         #endif
     }
 
@@ -480,6 +482,30 @@ extension HeartRateManager {
             }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 7 + Double(plan.count)) { print("SIMULATION DONE") }
+    }
+
+    /// Fills the screen with a believable session for screenshots (launch with -demoBPM 126).
+    private func showDemo(around target: Int) {
+        func bpm(_ t: Double) -> Int {
+            let warmUp = max(0, 70 - t) / 70 * 16
+            return Int((Double(target) - warmUp + 2.5 * sin(t / 9) + 1.5 * sin(t / 3.7)).rounded())
+        }
+        let now = Date()
+        for t in 0..<118 {
+            samples.append(HRSample(date: now.addingTimeInterval(Double(t) - 118), bpm: bpm(Double(t))))
+        }
+        sessionStart = now.addingTimeInterval(-1473)
+        zoneSeconds = [0, 312, 846, 274, 41]
+        minBPM = 84
+        maxBPM = max(163, target + 4)
+        count = 1473
+        sum = 121 * count
+        var t = 118.0
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            self?.state = .connected("Fitbit Air")
+            self?.record(bpm(t))
+            t += 1
+        }
     }
 }
 #endif

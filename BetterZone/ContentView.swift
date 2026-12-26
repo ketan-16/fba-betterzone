@@ -73,6 +73,9 @@ struct ContentView: View {
             }
             .onAppear {
                 if hr.limits == nil { showSetup = true }
+                #if DEBUG
+                if UserDefaults.standard.bool(forKey: "demoSettings") { showSettings = true }
+                #endif
             }
             .confirmationDialog("Reset the session?",
                                 isPresented: $confirmReset,
