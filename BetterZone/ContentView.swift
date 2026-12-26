@@ -167,6 +167,8 @@ struct ContentView: View {
             Circle().fill(color).frame(width: 8, height: 8)
             Text(text).font(.subheadline.weight(.medium)).lineLimit(1)
         }
+        .fixedSize()
+        .padding(.horizontal, 6)
         .foregroundStyle(Color.secondary)
     }
 

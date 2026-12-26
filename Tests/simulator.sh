@@ -23,14 +23,15 @@ xcrun simctl launch "$device" $app > /dev/null
 sleep 12
 xcrun simctl io "$device" screenshot results/1-setup.png
 xcrun simctl terminate "$device" $app
-ls -l "$(xcrun simctl get_app_container "$device" $app data)/Library/Caches/voice-1" | tee results/clips.txt
+cp -R "$(xcrun simctl get_app_container "$device" $app data)/Library/Caches/voice-1" results/clips
 
 xcrun simctl spawn "$device" defaults write $app zoneLimits -string "114,135,160"
 xcrun simctl spawn "$device" defaults write $app headphonesOnly -bool NO
 xcrun simctl launch --console-pty "$device" $app -simulate > results/log.txt 2>&1 &
-sleep 27
+sleep 25
 xcrun simctl io "$device" screenshot results/2-workout.png
-sleep 45
+# Stop as soon as the simulated workout is over.
+for _ in $(seq 60); do grep -q "SIMULATION DONE" results/log.txt && break; sleep 1; done
 xcrun simctl terminate "$device" $app || true
 wait || true
 
