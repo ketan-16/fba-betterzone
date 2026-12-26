@@ -52,7 +52,7 @@ Music dips while it speaks, then comes back up. The wait can be 3, 5 or 10 secon
 - **At a glance.** Heart rate and zone on the Lock Screen and in the Dynamic Island.
 - **Polite.** By default it speaks only through headphones, never the phone's speaker.
 - **Private.** No analytics, and nothing is written to Google Health or Apple Health.
-- **Black and white.** It follows your phone's light or dark mode. Only the zones have color.
+- **Black and white.** It follows your phone's light or dark mode. Your heart rate takes the color of its zone.
 
 ## Install
 

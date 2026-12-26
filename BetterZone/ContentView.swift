@@ -106,6 +106,7 @@ struct ContentView: View {
                     Text(hr.bpm.map(String.init) ?? "--")
                         .font(.system(size: 120, weight: .bold, design: .rounded))
                         .monospacedDigit()
+                        .foregroundStyle(accent)
                         .contentTransition(.numericText(value: Double(hr.bpm ?? 0)))
                         .animation(.snappy, value: hr.bpm)
                         .opacity(stale ? 0.35 : 1)

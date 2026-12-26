@@ -2,7 +2,7 @@
 
 ## 0.1.1 (2026-12-27)
 
-- Black and white design that follows your phone's light or dark mode. Color is now only used for the four zones.
+- Black and white design that follows your phone's light or dark mode, with the heart rate in the color of your zone
 - Heart rate stays on one line on the Lock Screen
 
 **Which file?** `BetterZone.ipa` is the full app. `BetterZone-1ID.ipa` leaves out the Lock Screen display and needs
