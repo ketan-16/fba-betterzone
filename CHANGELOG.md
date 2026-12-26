@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.2 (2026-12-27)
+
+- The Lock Screen display now appears as soon as you connect. Before, it never showed if you locked the phone before the
+  first heart rate reading.
+- The Connect button stays readable when Bluetooth is off
+
+**Which file?** `BetterZone.ipa` is the full app. `BetterZone-1ID.ipa` leaves out the Lock Screen display and needs
+only one App ID, which helps if your free Apple ID has reached its limit of 10 a week.
+
+Checked with a simulated workout in the iPhone Simulator. Not yet confirmed with a real Fitbit Air.
+
 ## 0.1.1 (2026-12-27)
 
 - Black and white design that follows your phone's light or dark mode, with the heart rate in the color of your zone

@@ -1,5 +1,6 @@
 import Foundation
 import ActivityKit
+import UIKit
 
 /// Shows the heart rate on the Lock Screen and in the Dynamic Island.
 final class LiveActivityController {
@@ -37,8 +38,10 @@ final class LiveActivityController {
                 content: ActivityContent(state: initial, staleDate: Date().addingTimeInterval(30)),
                 pushType: nil
             )
+            log("started")
         } catch {
             activity = nil
+            log("failed: \(error)")
         }
     }
 
@@ -62,6 +65,14 @@ final class LiveActivityController {
         // After 15 s without an update the Lock Screen shows "Signal lost".
         let content = ActivityContent(state: state, staleDate: now.addingTimeInterval(15))
         Task { await activity.update(content) }
+        log("shows \(bpm)")
+    }
+
+    private func log(_ text: String) {
+        #if DEBUG
+        let place = UIApplication.shared.applicationState == .background ? "background" : "open"
+        print("LIVE \(text) (app \(place))")
+        #endif
     }
 
     func end() {

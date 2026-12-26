@@ -109,7 +109,10 @@ final class HeartRateManager: NSObject, ObservableObject {
         let demo = UserDefaults.standard.integer(forKey: "demoBPM")
         if demo > 0 { showDemo(around: demo) }
         if UserDefaults.standard.bool(forKey: "demoIdle") {   // The Simulator has no Bluetooth, so pretend it is on.
-            Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.state = .idle }
+            Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+                self?.state = .idle
+                print("DEMO READY")
+            }
         }
         #endif
     }
@@ -141,7 +144,13 @@ final class HeartRateManager: NSObject, ObservableObject {
         if state == .scanning { state = .idle }
     }
 
-    func connect(_ p: CBPeripheral) {
+    /// The user picked this band.
+    func choose(_ p: CBPeripheral) {
+        connect(p)
+        showLive()
+    }
+
+    private func connect(_ p: CBPeripheral) {
         central.stopScan()
         userDisconnected = false
         peripheral = p
@@ -173,6 +182,8 @@ final class HeartRateManager: NSObject, ObservableObject {
             live.end()
         } else if let b = bpm {
             pushLive(b)
+        } else if case .connected = state {
+            showLive()
         }
     }
 
@@ -181,17 +192,17 @@ final class HeartRateManager: NSObject, ObservableObject {
         if let b = bpm, case .connected = state { pushLive(b) }
     }
 
-    /// Only shows on the Lock Screen once a real heart rate has arrived.
+    /// Starts the Lock Screen display. iOS only allows this while the app is open, so it is done on
+    /// connecting: waiting for the first reading would be too late if the phone is locked right away.
+    private func showLive() {
+        guard liveEnabled, UIApplication.shared.applicationState != .background else { return }
+        live.start()
+    }
+
     private func pushLive(_ value: Int) {
         guard liveEnabled else { return }
-        if !live.isAlive {
-            // iOS only allows starting it while the app is open; otherwise we retry later.
-            guard UIApplication.shared.applicationState != .background else { return }
-            live.start()
-        }
-        live.update(bpm: value,
-                    zone: zone,
-                    range: limits?.rangeText(zone) ?? "")
+        if !live.isAlive { showLive() }
+        live.update(bpm: value, zone: zone, range: limits?.rangeText(zone) ?? "")
     }
 
     /// Says the zone once it has settled, and mentions when a lost signal returns.
@@ -405,6 +416,7 @@ extension HeartRateManager: CBCentralManagerDelegate {
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
         state = .connected(peripheral.name ?? "Heart rate sensor")
         connectedAt = Date()
+        showLive()
         peripheral.discoverServices([hrService])
     }
 
@@ -504,9 +516,14 @@ extension HeartRateManager {
         count = 1473
         sum = 121 * count
         var t = 118.0
+        // Like a real band: connected first, readings a little later (-demoDelay 8).
+        let firstReading = t + UserDefaults.standard.double(forKey: "demoDelay")
+        _ = UIApplication.shared.beginBackgroundTask(withName: "demo")
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            self?.state = .connected("Fitbit Air")
-            self?.record(bpm(t))
+            guard let self else { return }
+            self.state = .connected("Fitbit Air")
+            if t < firstReading { self.showLive() } else { self.record(bpm(t)) }
+            if t == firstReading + 2 { print("DEMO READY") }
             t += 1
         }
     }

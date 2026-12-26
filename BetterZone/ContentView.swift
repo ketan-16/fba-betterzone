@@ -76,6 +76,7 @@ struct ContentView: View {
                 if hr.limits == nil { showSetup = true }
                 #if DEBUG
                 if UserDefaults.standard.bool(forKey: "demoSettings") { showSettings = true }
+                print("SCREEN READY")
                 #endif
             }
             .confirmationDialog("Reset the session?",
@@ -353,14 +354,8 @@ struct ContentView: View {
         HStack(spacing: 12) {
             Button(action: primaryAction) {
                 Label(primaryTitle, systemImage: busy ? "xmark" : "dot.radiowaves.left.and.right")
-                    .font(.headline)
-                    .foregroundStyle(busy || blocked ? Color.primary : Color(.systemBackground))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 44)
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .tint(busy || blocked ? Color(.systemGray4) : .primary)
+            .buttonStyle(PillButton(prominent: !busy))
             .disabled(blocked)
 
             Button { confirmReset = true } label: {
@@ -474,6 +469,34 @@ struct ZoneGauge: View {
 
 // MARK: - Components
 
+/// The main button. Keeps its text readable when disabled, which the system style does not.
+struct PillButton: ButtonStyle {
+    let prominent: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        Pill(configuration: configuration, prominent: prominent)
+    }
+
+    private struct Pill: View {
+        let configuration: Configuration
+        let prominent: Bool
+        @Environment(\.isEnabled) private var isEnabled
+
+        private var solid: Bool { prominent && isEnabled }
+
+        var body: some View {
+            configuration.label
+                .font(.headline)
+                .foregroundStyle(solid ? Color(.systemBackground) : isEnabled ? Color.primary : Color.secondary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 56)
+                .background(solid ? Color.primary : Color(.systemGray5), in: Capsule())
+                .contentShape(Capsule())
+                .opacity(configuration.isPressed ? 0.7 : 1)
+        }
+    }
+}
+
 struct Card<Content: View>: View {
     let title: String
     @ViewBuilder var content: Content
@@ -532,7 +555,7 @@ struct DeviceSheet: View {
                 Section {
                     ForEach(hr.found, id: \.identifier) { p in
                         Button {
-                            hr.connect(p)
+                            hr.choose(p)
                             dismiss()
                         } label: {
                             HStack(spacing: 12) {
