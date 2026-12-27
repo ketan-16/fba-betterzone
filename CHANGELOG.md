@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.0 (2026-12-27)
+
+**BetterZone is now on Android.** It needs Android 11 or later, and the whole app is under 150 KB.
+
+- Everything the iPhone app does: spoken zone changes over your music, your own zones, lost-signal alerts and the chart
+- Finds a Fitbit Air that is already paired with your phone, and searches for other heart rate sensors
+- Keeps listening and speaking with the phone locked
+- Heart rate and zone on the Lock Screen, and in the status bar on Android 16 or later
+- No internet permission, so Android itself keeps it offline
+
+The iPhone app works the same as in 0.1.2.
+
+**Which file?**
+
+| File | For |
+|---|---|
+| `BetterZone.apk` | Android |
+| `BetterZone.ipa` | iPhone |
+| `BetterZone-1ID.ipa` | iPhone, without the Lock Screen display. It needs only one App ID, which helps if your free Apple ID has reached its limit of 10 a week |
+
+The Android app was checked with a real Fitbit Air on a Samsung Galaxy, and with simulated workouts on Android 14 and 17.
+Not yet confirmed: a full workout next to Google Health, and the iPhone app with a real Fitbit Air.
+
 ## 0.1.2 (2026-12-27)
 
 - The Lock Screen display now appears as soon as you connect. Before, it never showed if you locked the phone before the

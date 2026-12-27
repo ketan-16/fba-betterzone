@@ -5,8 +5,6 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
-from PIL import Image
-
 APP = "com.fba.betterzone"
 RESULTS = pathlib.Path("results")
 RESULTS.mkdir(exist_ok=True)
@@ -47,6 +45,7 @@ def snap(name):
 
 def color_share(name, color, box):
     """How much of a part of a screenshot has a color. The box is in shares of the width and height."""
+    from PIL import Image
     image = Image.open(RESULTS / f"{name}.png").convert("RGB")
     w, h = image.size
     part = image.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)))

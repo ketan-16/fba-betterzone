@@ -6,15 +6,12 @@ on:
         description: Mac for the iPhone screenshots. Try the other one when GitHub is busy.
         type: choice
         options: [macos-latest, macos-26, none]
-  push:
-    branches: [android]
-    paths: ['android/**', '.github/workflows/screenshots.yml']
 permissions:
   contents: read
 jobs:
   ios:
-    if: inputs.runner && inputs.runner != 'none'
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    if: inputs.runner != 'none'
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
@@ -37,7 +34,6 @@ jobs:
       - uses: actions/setup-java@v6
         with: {distribution: temurin, java-version: 21}
       - uses: gradle/actions/setup-gradle@v6
-        with: {cache-read-only: false}
       - run: ./gradlew --console=plain assembleDebug
         working-directory: android
       - name: Allow hardware acceleration

@@ -1,7 +1,7 @@
 name: Android
 on:
   push:
-    branches: [main, android]
+    branches: [main]
     paths: ['android/**', '.github/workflows/android.yml']
   pull_request:
     paths: ['android/**', '.github/workflows/android.yml']
@@ -23,7 +23,6 @@ jobs:
       - uses: actions/setup-java@v6
         with: {distribution: temurin, java-version: 21}
       - uses: gradle/actions/setup-gradle@v6
-        with: {cache-read-only: false}
       - name: Check the code and build the APK
         run: ./gradlew --console=plain --continue testDebugUnitTest lintRelease assembleRelease assembleDebug
       - run: ls -l app/build/outputs/apk/*/*.apk
