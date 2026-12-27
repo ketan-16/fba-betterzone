@@ -3,19 +3,51 @@ on:
   push:
     tags: ['v*']
 permissions:
-  contents: write
+  contents: read
 jobs:
-  release:
+  ios:
     runs-on: macos-latest
     timeout-minutes: 20
+    defaults: {run: {working-directory: ios}}
     steps:
       - uses: actions/checkout@v7
       - run: Tests/run.sh
       - run: VERSION="${GITHUB_REF_NAME#v}" Scripts/package.sh
+      - uses: actions/upload-artifact@v7
+        with: {name: ios, path: ios/dist, if-no-files-found: error}
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: {run: {working-directory: android}}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: 21}
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build the signed APK
+        env:
+          KEYSTORE_FILE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: Scripts/package.sh
+      - uses: actions/upload-artifact@v7
+        with: {name: android, path: android/dist, if-no-files-found: error}
+
+  publish:
+    needs: [ios, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: {path: dist, merge-multiple: true}
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          (cd dist && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt)
           # The release notes are this version's section of the changelog.
           awk -v v="## ${GITHUB_REF_NAME#v}" 'index($0, v) == 1 {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
           gh release create "$GITHUB_REF_NAME" dist/* --title "BetterZone ${GITHUB_REF_NAME#v}" --notes-file notes.md

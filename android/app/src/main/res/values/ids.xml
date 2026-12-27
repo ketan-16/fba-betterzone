@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fixed ids, so typed numbers survive turning the phone. -->
+<resources>
+    <item name="zone2" type="id" />
+    <item name="zone3" type="id" />
+    <item name="zone4" type="id" />
+    <item name="age" type="id" />
+    <item name="resting" type="id" />
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Lock Screen card, for Android 15 and older. Newer versions show a Live Update instead. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:gravity="center_vertical" android:orientation="horizontal">
+
+    <ImageView android:id="@+id/heart" android:layout_width="20dp" android:layout_height="20dp"
+        android:src="@drawable/ic_heart" android:contentDescription="@null" />
+
+    <TextView android:id="@+id/bpm" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="6dp" android:fontFamily="sans-serif-medium" android:includeFontPadding="false"
+        android:maxLines="1" android:textFontWeight="800" android:textSize="36dp" tools:ignore="SpUsage" />
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="16dp"
+        android:layout_weight="1" android:gravity="end" android:orientation="vertical">
+
+        <TextView android:id="@+id/title" style="@android:style/TextAppearance.Material.Notification.Title"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" />
+
+        <TextView android:id="@+id/detail" style="@android:style/TextAppearance.Material.Notification"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" />
+
+        <LinearLayout android:id="@+id/bars" android:layout_width="120dp" android:layout_height="8dp" android:layout_marginTop="4dp">
+            <ImageView android:id="@+id/bar1" android:layout_width="0dp" android:layout_height="8dp" android:layout_weight="1"
+                android:layout_marginStart="0dp" android:scaleType="fitXY" android:contentDescription="@null" />
+            <ImageView android:id="@+id/bar2" android:layout_width="0dp" android:layout_height="8dp" android:layout_weight="1"
+                android:layout_marginStart="4dp" android:scaleType="fitXY" android:contentDescription="@null" />
+            <ImageView android:id="@+id/bar3" android:layout_width="0dp" android:layout_height="8dp" android:layout_weight="1"
+                android:layout_marginStart="4dp" android:scaleType="fitXY" android:contentDescription="@null" />
+            <ImageView android:id="@+id/bar4" android:layout_width="0dp" android:layout_height="8dp" android:layout_weight="1"
+                android:layout_marginStart="4dp" android:scaleType="fitXY" android:contentDescription="@null" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

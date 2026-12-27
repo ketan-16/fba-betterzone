@@ -1,0 +1,28 @@
+name: iOS
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: ios
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check zone logic
+        run: Tests/run.sh
+      - name: Build IPAs
+        run: Scripts/package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BetterZone-ipa
+          path: ios/dist
+          if-no-files-found: error

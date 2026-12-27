@@ -15,3 +15,12 @@ Payload/
 results/
 shots/
 dist/
+
+# Android
+.gradle/
+.kotlin/
+local.properties
+*.apk
+*.p12
+*.jks
+__pycache__/
