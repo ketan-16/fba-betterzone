@@ -15,7 +15,7 @@ round() { # name, launch arguments
   wait_for_live island "$name-island" 90 || failed=1
   press '"l" using command down'
   wait_for_live card "$name-lock" 30 || failed=1
-  press '"h" using {command down, shift down}'; sleep 1; press '"h" using {command down, shift down}'; sleep 2   # unlock
+  unlock
 }
 round 1-first-use     -demoBPM 148 -demoDelay 12   # leaves before the first reading
 round 2-again         -demoBPM 148 -demoDelay 12
