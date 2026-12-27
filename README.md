@@ -136,6 +136,14 @@ BetterZone also waits a few seconds before it speaks.
 Turn <b>Share heart rate</b> off and on again in Google Health, and keep the band close to your phone.
 </details>
 
+<details>
+<summary><b>The heart rate isn't on my Lock Screen.</b></summary>
+<br>
+Check that <b>Heart rate on Lock Screen</b> is on in Settings and that you installed <code>BetterZone.ipa</code>, since
+<code>BetterZone-1ID.ipa</code> leaves it out. If it's still missing, restart your iPhone: iOS can fail to load the
+display of a newly installed app until then. The voice works either way.
+</details>
+
 ## Credits
 
 BetterZone is built on [Pouls](https://github.com/RezeGH/Pouls) by Youcef Afane, which reads the Fitbit Air and shows it
