@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New [website](https://ketan-16.github.io/fba-betterzone/) where you can hear how BetterZone sounds over music
+- New [quick trial](https://ketan-16.github.io/fba-betterzone/app/) that runs in your browser. It isn't the full experience: it can stop when you lock your
+  phone, and it can't show your heart rate on the Lock Screen. It has not been checked with a real Fitbit Air yet.
+
 ## 0.2.0 (2026-12-27)
 
 **BetterZone is now on Android.** It needs Android 11 or later, and the whole app is under 150 KB.

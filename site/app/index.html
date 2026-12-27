@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' blob:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>BetterZone</title>
+<meta name="description" content="Try BetterZone in your browser: hear your heart rate zone when it changes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="preload" href="../fonts/betterzone-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/zones.js">
+<link rel="modulepreload" href="js/session.js">
+<link rel="modulepreload" href="js/band.js">
+<link rel="modulepreload" href="js/voice.js">
+<link rel="modulepreload" href="js/device.js">
+<link rel="modulepreload" href="js/chart.js">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21C10.9 21 2 15.2 2 8.8C2 5.5 4.4 3.2 7.3 3.2C9.3 3.2 11 4.2 12 5.9C13 4.2 14.7 3.2 16.7 3.2C19.6 3.2 22 5.5 22 8.8C22 15.2 13.1 21 12 21Z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3.2 9.2C3.2 8.6 3.6 8.2 4.2 8.2L7 8.2L11.2 4.6C11.9 4 12.8 4.4 12.8 5.3L12.8 18.7C12.8 19.6 11.9 20 11.2 19.4L7 15.8L4.2 15.8C3.6 15.8 3.2 15.4 3.2 14.8Z"/><path class="line" d="M15.46 8.68A5.4 5.4 0 0 1 15.46 15.32M18.4 5.96A9.4 9.4 0 0 1 18.4 18.04"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3.2 9.2C3.2 8.6 3.6 8.2 4.2 8.2L7 8.2L11.2 4.6C11.9 4 12.8 4.4 12.8 5.3L12.8 18.7C12.8 19.6 11.9 20 11.2 19.4L7 15.8L4.2 15.8C3.6 15.8 3.2 15.4 3.2 14.8Z"/><path class="line" d="M16.2 9.4L21.4 14.6M21.4 9.4L16.2 14.6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path fill-rule="evenodd" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M10.26 4.91L10.38 2.54L13.62 2.54L13.74 4.91L15.79 5.76L17.54 4.16L19.84 6.46L18.24 8.21L19.09 10.26L21.46 10.38L21.46 13.62L19.09 13.74L18.24 15.79L19.84 17.54L17.54 19.84L15.79 18.24L13.74 19.09L13.62 21.46L10.38 21.46L10.26 19.09L8.21 18.24L6.46 19.84L4.16 17.54L5.76 15.79L4.91 13.74L2.54 13.62L2.54 10.38L4.91 10.26L5.76 8.21L4.16 6.46L6.46 4.16L8.21 5.76ZM12 8.7A3.3 3.3 0 1 0 12 15.3A3.3 3.3 0 1 0 12 8.7Z"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><path d="M12 9.8A2.2 2.2 0 1 1 12 14.2A2.2 2.2 0 1 1 12 9.8Z"/><path class="line" d="M16.01 8.39A5.4 5.4 0 0 1 16.01 15.61M7.99 8.39A5.4 5.4 0 0 0 7.99 15.61M18.84 5.84A9.2 9.2 0 0 1 18.84 18.16M5.16 5.84A9.2 9.2 0 0 0 5.16 18.16"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M8 5.8L18.4 12L8 18.2Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path class="line" stroke-width="2.2" d="M6 6L18 18M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path class="line" stroke-width="2.2" d="M5 12.6L9.8 17.4L19 7.4"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path class="line" d="M8.9 6.97A6.6 6.6 0 1 1 5.54 11.43M12.2 3.4L8.9 6.97L12.4 9.9"/></symbol>
+  <symbol id="i-updown" viewBox="0 0 24 24"><path class="line" stroke-width="2" d="M8 9.5L12 5.5L16 9.5M8 14.5L12 18.5L16 14.5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path class="line" stroke-width="2.2" d="M9.5 6L15.5 12L9.5 18"/></symbol>
+</svg>
+
+<header>
+  <button class="floating" id="status" type="button" aria-label="What works in this trial"><i class="dot"></i><span id="status-text">Not connected</span></button>
+  <div class="floating">
+    <button id="sound" type="button" aria-label="Turn voice off"><svg><use href="#i-sound"/></svg></button>
+    <button id="open-settings" type="button" aria-label="Settings"><svg><use href="#i-settings"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <div class="hero" id="hero" role="img" aria-label="No heart rate">
+    <span id="digits"></span>
+    <span class="beat"><svg id="heart"><use href="#i-heart"/></svg><b>BPM</b></span>
+  </div>
+  <p class="subtitle" id="subtitle" role="status">Connect your Fitbit to start</p>
+  <div class="gauge" id="gauge" aria-hidden="true"><i>Z1</i><i>Z2</i><i>Z3</i><i>Z4</i></div>
+  <button class="note" id="note" type="button"><span id="note-text"></span><svg><use href="#i-chevron"/></svg></button>
+
+  <section class="card chart">
+    <div class="caption"><h2 id="chart-title">Last 2 minutes</h2><span id="chart-summary"></span></div>
+    <canvas id="chart" tabindex="0" role="button" aria-label="Last 2 minutes"></canvas>
+  </section>
+
+  <div class="stats">
+    <section class="card"><h2>Minimum</h2><p><b id="minimum">--</b>bpm</p></section>
+    <section class="card"><h2>Maximum</h2><p><b id="maximum">--</b>bpm</p></section>
+    <section class="card"><h2>Average</h2><p><b id="average">--</b>bpm</p></section>
+    <section class="card"><h2>Duration</h2><p><b id="duration">0:00</b></p></section>
+  </div>
+
+  <section class="card">
+    <h2>Time in zones</h2>
+    <div id="shares"></div>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <button class="pill prominent" id="connect" type="button"><svg><use href="#i-radio"/></svg><span>Connect Fitbit</span></button>
+    <button class="round" id="reset" type="button" aria-label="Reset" disabled><svg><use href="#i-reset"/></svg></button>
+  </div>
+</footer>
+
+<dialog class="tall" id="works" aria-labelledby="summary-title">
+  <div class="sheet">
+    <div class="bar"><button class="done" type="button" data-close>Close</button></div>
+    <div class="content">
+      <div class="summary"><h1 id="summary-title" tabindex="-1" autofocus>This is a quick trial</h1><p>It's not the full BetterZone experience. For real workouts, get the free app.</p></div>
+      <h2 id="features-title">App features in this browser</h2>
+      <ul class="group features" id="features" aria-labelledby="features-title"></ul>
+    </div>
+    <div class="choices">
+      <a class="pill prominent" href="../#download">Get the full app</a>
+      <div><button class="pill" type="button" data-simulate>Simulated run</button><button class="pill" type="button" id="use-fitbit">Use my Fitbit</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="lost" aria-labelledby="lost-title">
+  <div class="sheet">
+    <div class="bar"><h1 id="lost-title" tabindex="-1" autofocus>Can't see your Fitbit?</h1><button class="done" type="button" data-close>Cancel</button></div>
+    <div class="content">
+      <ul class="group features steps">
+        <li><div><b>Turn on heart rate sharing</b><p>In Google Health, open Connections, then Fitbit Air, and turn on Share heart rate.</p></div></li>
+        <li id="lost-shared"><div><b>Is Google Health on this phone?</b><p>Then it may already hold the connection to your band, and a browser can't find it. The app can. A computer or another phone nearby can too.</p></div></li>
+        <li><div><b>Check Bluetooth</b><p>Keep the band close, with Bluetooth on and allowed for this browser.</p></div></li>
+      </ul>
+      <div class="group">
+        <button type="button" id="again">Try again</button>
+        <button type="button" data-simulate>Start a simulated run</button>
+        <a href="../#download">Get the full app</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="tall" id="zones" aria-labelledby="zones-title">
+  <form class="sheet" id="zones-form" novalidate>
+    <div class="bar"><button class="done" type="button" data-close>Cancel</button><h1 id="zones-title" tabindex="-1" autofocus>Heart rate zones</h1><button class="done" id="zones-save" disabled>Save</button></div>
+    <div class="content">
+      <h2>Your zones</h2>
+      <div class="group">
+        <label>Zone 2 (Moderate) starts at<input name="zone2" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="–"><span>bpm</span></label>
+        <label>Zone 3 (Vigorous) starts at<input name="zone3" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="–"><span>bpm</span></label>
+        <label>Zone 4 (Peak) starts at<input name="zone4" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="–"><span>bpm</span></label>
+      </div>
+      <p class="below" id="zones-help" role="status"></p>
+      <h2>Don't know them?</h2>
+      <div class="group">
+        <label>Age<input name="age" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="–"><span>years</span></label>
+        <label>Resting heart rate<input name="resting" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="–"><span>bpm</span></label>
+        <button type="button" id="estimate" disabled>Fill in my zones</button>
+      </div>
+      <p class="below">Uses the method Google publishes: 40%, 60% and 85% of the range between your resting and maximum heart rate. Google Health may differ by a few bpm.</p>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="tall" id="settings" aria-labelledby="settings-title">
+  <div class="sheet">
+    <div class="bar"><h1 id="settings-title" tabindex="-1" autofocus>Settings</h1><button class="done" type="button" data-close>Done</button></div>
+    <div class="content">
+      <h2>Voice</h2>
+      <div class="group">
+        <label>Speak zone changes<input type="checkbox" role="switch" data-setting="voice"></label>
+        <div class="off">Only through headphones<span>App only</span></div>
+        <label>Speak after<select id="hold"><option value="3">3 seconds in the zone</option><option value="5">5 seconds in the zone</option><option value="10">10 seconds in the zone</option></select><svg><use href="#i-updown"/></svg></label>
+        <button type="button" id="test-voice">Test voice</button>
+      </div>
+      <p class="below" id="voice-help"></p>
+      <h2>Zones</h2>
+      <div class="group">
+        <div>Zone 1 · Light<span class="range"></span></div>
+        <div>Zone 2 · Moderate<span class="range"></span></div>
+        <div>Zone 3 · Vigorous<span class="range"></span></div>
+        <div>Zone 4 · Peak<span class="range"></span></div>
+        <button type="button" id="edit-zones">Edit zones</button>
+      </div>
+      <p class="below">Google Health can adjust your zones over time. If the two apps stop matching, update them here.</p>
+      <h2>During a session</h2>
+      <div class="group">
+        <div class="off">Heart rate on Lock Screen<span>App only</span></div>
+        <label id="awake-row">Keep screen awake<input type="checkbox" role="switch" data-setting="keepAwake"></label>
+        <label id="vibrate-row">Vibrate on zone change<input type="checkbox" role="switch" data-setting="haptics"></label>
+      </div>
+      <h2>This browser</h2>
+      <div class="group">
+        <button type="button" id="open-works">What works in this trial</button>
+        <button type="button" data-simulate>Start a simulated run</button>
+        <button type="button" id="install" hidden>Add to Home screen</button>
+        <a href="../#download">Get the full app</a>
+      </div>
+      <h2>History</h2>
+      <div class="group"><button class="danger" type="button" id="clear">Clear history</button></div>
+      <p class="below">The charts only cover times BetterZone was connected. They stay in this browser. Nothing is saved to Google Health.</p>
+      <h2>Fitbit Air</h2>
+      <p class="below">Turn on heart rate sharing in Google Health before your session, and turn it off afterwards to save battery.</p>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="alert" id="alert" aria-labelledby="alert-title">
+  <form method="dialog">
+    <h1 id="alert-title"></h1>
+    <p id="alert-text"></p>
+    <div><button value="">Cancel</button><button value="yes" id="alert-yes"></button></div>
+  </form>
+</dialog>
+
+<noscript>BetterZone needs JavaScript.</noscript>
+</body>
+</html>
