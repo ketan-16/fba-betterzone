@@ -42,6 +42,7 @@ android {
 
     lint {
         warningsAsErrors = true
+        textReport = true
         disable += listOf("SetTextI18n", "HardcodedText", "GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable", "OldTargetApi")
     }
 }
