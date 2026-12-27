@@ -7,7 +7,7 @@ import sys
 import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "Tests"))
-from phone import APP, adb, find, shell, snap, tap, wait_log  # noqa: E402
+from phone import APP, adb, find, lock, prepare, shell, snap, tap, wait_log  # noqa: E402
 
 adb("install", "-r", sys.argv[1])
 api = int(shell("getprop ro.build.version.sdk"))
@@ -15,13 +15,14 @@ permissions = ["BLUETOOTH_CONNECT", "BLUETOOTH_SCAN"] if api >= 31 else ["ACCESS
 if api >= 33:
     permissions.append("POST_NOTIFICATIONS")
 shell("cmd bluetooth_manager enable", check=False)
-shell("svc power stayon true")
+shell("svc power stayon false")
+shell("settings put system screen_off_timeout 1800000")
+prepare()
 
 
 def clean_status_bar():
     shell("settings put global sysui_demo_allowed 1")
-    for command in ("enter", "clock -e hhmm 0941", "battery -e level 100 -e plugged false",
-                    "network -e wifi show -e level 4 -e fully true", "network -e mobile hide"):
+    for command in ("enter", "clock -e hhmm 0941", "battery -e level 100 -e plugged false", "notifications -e visible false"):
         shell(f"am broadcast -a com.android.systemui.demo -e command {command}")
 
 
@@ -65,8 +66,7 @@ for look, night in (("dark", "yes"), ("light", "no")):
     time.sleep(2)
     snap(f"{look}/shade")
     shell("cmd statusbar collapse")
-    shell("input keyevent KEYCODE_SLEEP")
-    time.sleep(1)
+    lock()
     shell("input keyevent KEYCODE_WAKEUP")
     time.sleep(3)
     snap(f"{look}/lock")

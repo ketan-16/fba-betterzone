@@ -5,6 +5,8 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
+from PIL import Image
+
 APP = "com.fba.betterzone"
 RESULTS = pathlib.Path("results")
 RESULTS.mkdir(exist_ok=True)
@@ -21,10 +23,35 @@ def shell(command, check=True):
     return adb("shell", command, check=check)
 
 
+def prepare():
+    """A real lock screen, and no "isn't responding" windows from other apps on a slow machine."""
+    shell("settings put global hide_error_dialogs 1")
+    shell("locksettings set-disabled false", check=False)
+    shell("settings put secure lock_screen_lock_after_timeout 0")
+
+
+def lock():
+    shell("input keyevent KEYCODE_SLEEP")
+    for _ in range(20):
+        time.sleep(1)
+        if re.search(r"mWakefulness=(Asleep|Dozing)", shell("dumpsys power")):
+            return
+    raise AssertionError("the screen did not turn off")
+
+
 def snap(name):
     path = RESULTS / f"{name}.png"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+
+
+def color_share(name, color, box):
+    """How much of a part of a screenshot has a color. The box is in shares of the width and height."""
+    image = Image.open(RESULTS / f"{name}.png").convert("RGB")
+    w, h = image.size
+    part = image.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)))
+    same = sum(n for n, pixel in part.getcolors(part.width * part.height) if all(abs(a - b) < 24 for a, b in zip(pixel, color)))
+    return same / (part.width * part.height)
 
 
 def screen():

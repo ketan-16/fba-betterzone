@@ -50,7 +50,7 @@ jobs:
         with: {name: BetterZone-apk, path: apk}
       - uses: actions/setup-python@v7
         with: {python-version: '3.13'}
-      - run: pip install -q "bumble[android]==0.0.236"
+      - run: pip install -q "bumble[android]==0.0.236" pillow
         working-directory: .
       - name: Allow hardware acceleration
         run: |

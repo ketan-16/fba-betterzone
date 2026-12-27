@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-from phone import APP, RESULTS, adb, find, log, on_screen, shell, snap, tap, wait_log
+from phone import APP, RESULTS, adb, color_share, find, lock, log, prepare, shell, snap, tap, wait_log
 
 SPOKEN = ["zone1", "zone2", "zone3", "zone4", "lost", "back", "zone2", "lost", "back", "zone3"]
 api = int(shell("getprop ro.build.version.sdk"))
@@ -16,6 +16,7 @@ print("Android API", api)
 adb("install", "-r", sys.argv[1])
 shell("cmd bluetooth_manager enable", check=False)
 shell("svc power stayon false")
+prepare()
 if api >= 37:   # Sound from the background that Android would silence now fails loudly.
     print(shell("cmd audio set-enable-hardening throw"))
 adb("logcat", "-c")
@@ -42,7 +43,8 @@ try:
     snap("2-settings")
     tap("^Done$")
 
-    tap("^Connect Fitbit$")
+    _, x, y, _ = find("^Connect Fitbit$")   # Disconnect appears in the same place.
+    shell(f"input tap {x} {y}")
     if api >= 31:
         tap("^Allow$")
     if api >= 33:
@@ -52,16 +54,16 @@ try:
     snap("3-sensors")
     tap("^Fitbit Air$")
     adb("logcat", "-c")
-    shell("input keyevent KEYCODE_SLEEP")   # The whole workout happens with the screen off.
+    lock()   # The whole workout happens with the screen off.
 
     wait_log("VOICE zone3 -> ", 90)
     time.sleep(2)
-    assert "Asleep" in shell("dumpsys power | grep mWakefulness="), "the screen should be off"
+    assert not re.search("mWakefulness=Awake", shell("dumpsys power")), "the screen should be off"
     shell("input keyevent KEYCODE_WAKEUP")
     time.sleep(2)
     snap("4-lock-screen")
     (RESULTS / "notification.txt").write_text(shell(f"dumpsys notification --noredact | grep -A 60 'pkg={APP}'", check=False))
-    shell("input keyevent KEYCODE_SLEEP")
+    lock()
 
     end = time.time() + 150
     while "WORKOUT DONE" not in (RESULTS / "band.txt").read_text() and time.time() < end:
@@ -74,9 +76,13 @@ try:
     shell("input keyevent KEYCODE_WAKEUP")
     shell("wm dismiss-keyguard")
     shell(f"am start -n {APP}/.MainActivity")
-    find("^Zone 3 · Vigorous")
+    time.sleep(4)
+    # A live heart rate never holds still long enough to read the texts, so look at the picture.
     snap("5-main")
-    tap("^Disconnect$")
+    share = color_share("5-main", (0xFF, 0x8D, 0x28), (0.1, 0.12, 0.9, 0.28))
+    print(f"Zone 3 color in the big number: {share:.0%}")
+    assert share > 0.08, "the heart rate is not on the screen in the color of zone 3"
+    shell(f"input tap {x} {y}")
     find("^Not connected$")
     time.sleep(2)
     snap("6-disconnected")
