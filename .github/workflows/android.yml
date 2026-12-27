@@ -24,7 +24,7 @@ jobs:
         with: {distribution: temurin, java-version: 21}
       - uses: gradle/actions/setup-gradle@v6
       - name: Check the code and build the APK
-        run: ./gradlew --console=plain testReleaseUnitTest lintRelease assembleRelease assembleDebug
+        run: ./gradlew --console=plain --continue testDebugUnitTest lintRelease assembleRelease assembleDebug
       - run: ls -l app/build/outputs/apk/*/*.apk
       - uses: actions/upload-artifact@v7
         if: always()
