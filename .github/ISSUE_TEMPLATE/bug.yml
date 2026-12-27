@@ -10,6 +10,7 @@ body:
   - type: input
     attributes:
       label: Phone and system version
+      description: For the browser trial, add the browser.
       placeholder: Galaxy S26, Android 17
     validations: {required: true}
   - type: input

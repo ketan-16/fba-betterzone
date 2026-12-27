@@ -12,6 +12,8 @@
 </p>
 
 <p align="center">
+  <a href="https://ketan-16.github.io/fba-betterzone/"><b>Website</b></a> ·
+  <a href="https://ketan-16.github.io/fba-betterzone/app/"><b>Quick trial</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#use-it">Use it</a> ·
   <a href="#how-it-works">How it works</a> ·
@@ -59,6 +61,22 @@ Music dips while it speaks, then comes back up. The wait can be 3, 5 or 10 secon
 - **Private.** No analytics, and nothing is written to Google Health or Apple Health. The Android app doesn't even ask
   for internet access.
 - **Black and white.** It follows your phone's light or dark mode. Your heart rate takes the color of its zone.
+
+## Try it first
+
+The [quick trial](https://ketan-16.github.io/fba-betterzone/app/) runs in your browser, with nothing to install. It is a taste, **not the full experience**. For
+real workouts, get the app.
+
+| | Trial | App |
+|---|:---:|:---:|
+| Spoken zone changes | ✅ | ✅ |
+| Charts and time in zones | ✅ | ✅ |
+| Live heart rate | Chrome or Edge, not on iPhone | ✅ |
+| Works with the screen locked | ❌ | ✅ |
+| Heart rate on the Lock Screen | ❌ | ✅ |
+| Stays quiet without headphones | ❌ | ✅ |
+
+The trial shows what works in your browser when you open it. Without Bluetooth, a simulated run lets you hear the voice.
 
 ## Install
 
@@ -128,6 +146,8 @@ BetterZone is an early release.
 | Real Fitbit Air | Works on a Samsung Galaxy with Android 17 | **Not confirmed yet** |
 | Next to a Google Health workout | **Not confirmed yet** | **Not confirmed yet** |
 
+The browser trial has only been checked in Chrome with a pretend band, not yet with a real Fitbit Air.
+
 ## Questions
 
 <details>
@@ -145,9 +165,10 @@ been tested.
 </details>
 
 <details>
-<summary><b>Why isn't this a web app?</b></summary>
+<summary><b>Why isn't the full app a web app?</b></summary>
 <br>
-Safari and Home Screen web apps on iPhone can't use Bluetooth, and phones pause web pages when the screen locks.
+Safari and Home Screen web apps on iPhone can't use Bluetooth, and phones can stop web pages when the screen locks. That's
+why the <a href="https://ketan-16.github.io/fba-betterzone/app/">web version</a> is only a quick trial.
 </details>
 
 <details>
@@ -160,6 +181,9 @@ BetterZone also waits a few seconds before it speaks.
 <details>
 <summary><b>It can't find my band.</b></summary>
 <br>
+In the browser trial, this often happens when Google Health on the same phone is already connected to the band. The app
+doesn't have that limit.
+<br><br>
 Turn <b>Share heart rate</b> off and on again in Google Health, and keep the band close to your phone. If Google Health
 asks whether to share with a new device, accept. On Android 11, BetterZone also needs the location permission, because
 that version ties Bluetooth searches to it.
@@ -187,12 +211,17 @@ out. If it's still missing, restart your iPhone: iOS can fail to load the displa
 
 The iPhone app is built on [Pouls](https://github.com/RezeGH/Pouls) by Youcef Afane, which reads the Fitbit Air and shows
 it on the Lock Screen. BetterZone adds the voice, your own zone limits and lost-signal alerts. The Android app is new
-code with the same design. Its big digits come from [Google Sans Flex](https://github.com/googlefonts/googlesans-flex).
+code with the same design.
+
+The big digits and the website's font come from [Google Sans Flex](https://github.com/googlefonts/googlesans-flex), the
+website's icons from [Phosphor](https://phosphoricons.com), and the trial's voice was made with
+[Kokoro](https://huggingface.co/hexgrad/Kokoro-82M).
 
 ## License
 
 [MITNC-1.0](LICENSE) (MIT + NO CLAUDE). It is source-available, not OSI open source. Code from Pouls stays under its
-original [MIT license](LICENSES/Pouls-MIT.txt), and the digits font under the
-[SIL Open Font License](LICENSES/GoogleSansFlex-OFL.txt).
+original [MIT license](LICENSES/Pouls-MIT.txt), the font under the
+[SIL Open Font License](LICENSES/GoogleSansFlex-OFL.txt), and the Phosphor icons under the
+[MIT license](LICENSES/Phosphor-MIT.txt).
 
 BetterZone is not a medical device and is not affiliated with Google or Fitbit.

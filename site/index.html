@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BetterZone: hear your heart rate zone</title>
+<meta name="description" content="BetterZone speaks zone changes from your Fitbit Air into your headphones, right over your music. Free for Android and iPhone.">
+<meta name="theme-color" content="#f4f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="BetterZone: hear your heart rate zone">
+<meta property="og:description" content="Spoken zone changes for Fitbit Air, right over your music. Free for Android and iPhone.">
+<meta property="og:image" content="https://raw.githubusercontent.com/ketan-16/fba-betterzone/main/docs/social-preview.png">
+<meta property="og:url" content="https://ketan-16.github.io/fba-betterzone/">
+<link rel="canonical" href="https://ketan-16.github.io/fba-betterzone/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/betterzone-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+// The intro waits for the font (1.2 seconds at most), so the headline never changes shape while it moves.
+document.documentElement.classList.add('js');
+window.intro = Promise.race([document.fonts.load('680 1em "BetterZone Sans"'), new Promise((done) => setTimeout(done, 1200))])
+  .catch(() => {}).then(() => document.documentElement.classList.add('ready'));
+</script>
+<script src="main.js" type="module"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-android-logo" viewBox="0 0 256 256"><path d="M207.06,80.67c-.74-.74-1.49-1.46-2.24-2.17l24.84-24.84a8,8,0,0,0-11.32-11.32l-26,26a111.43,111.43,0,0,0-128.55.19L37.66,42.34A8,8,0,0,0,26.34,53.66L51.4,78.72A113.38,113.38,0,0,0,16,161.13V184a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160A111.25,111.25,0,0,0,207.06,80.67ZM92,160a12,12,0,1,1,12-12A12,12,0,0,1,92,160Zm72,0a12,12,0,1,1,12-12A12,12,0,0,1,164,160Z"/></symbol><symbol id="i-apple-logo" viewBox="0 0 256 256"><path d="M128.23,30A40,40,0,0,1,167,0h1a8,8,0,0,1,0,16h-1a24,24,0,0,0-23.24,18,8,8,0,1,1-15.5-4ZM223.3,169.59a8.07,8.07,0,0,0-2.8-3.4C203.53,154.53,200,134.64,200,120c0-17.67,13.47-33.06,21.5-40.67a8,8,0,0,0,0-11.62C208.82,55.74,187.82,48,168,48a72.23,72.23,0,0,0-40,12.13,71.56,71.56,0,0,0-90.71,9.09A74.63,74.63,0,0,0,16,123.4a127,127,0,0,0,40.14,89.73A39.8,39.8,0,0,0,83.59,224h87.68a39.84,39.84,0,0,0,29.12-12.57,125,125,0,0,0,17.82-24.6C225.23,174,224.33,172,223.3,169.59Z"/></symbol><symbol id="i-github-logo" viewBox="0 0 256 256"><path d="M216,104v8a56.06,56.06,0,0,1-48.44,55.47A39.8,39.8,0,0,1,176,192v40a8,8,0,0,1-8,8H104a8,8,0,0,1-8-8V216H72a40,40,0,0,1-40-40A24,24,0,0,0,8,152a8,8,0,0,1,0-16,40,40,0,0,1,40,40,24,24,0,0,0,24,24H96v-8a39.8,39.8,0,0,1,8.44-24.53A56.06,56.06,0,0,1,56,112v-8a58.14,58.14,0,0,1,7.69-28.32A59.78,59.78,0,0,1,69.07,28,8,8,0,0,1,76,24a59.75,59.75,0,0,1,48,24h24a59.75,59.75,0,0,1,48-24,8,8,0,0,1,6.93,4,59.74,59.74,0,0,1,5.37,47.68A58,58,0,0,1,216,104Z"/></symbol><symbol id="i-download-simple" viewBox="0 0 256 256"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"/></symbol><symbol id="i-speaker-high" viewBox="0 0 256 256"><path d="M160,32.25V223.69a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.57-51A4,4,0,0,1,80,176.16V79.84a4,4,0,0,1,1.55-3.15l65.57-51a8,8,0,0,1,10,.16A8.27,8.27,0,0,1,160,32.25ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm126.77,20.84a8,8,0,0,0-.72,11.3,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88A8,8,0,0,0,186.74,100.84Zm40.89-26.17a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66Z"/></symbol><symbol id="i-speaker-slash" viewBox="0 0 256 256"><path d="M213.92,210.62a8,8,0,1,1-11.84,10.76L160,175.09v48.6a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.55-51A4,4,0,0,1,80,176.18V87.09L42.08,45.38A8,8,0,1,1,53.92,34.62Zm-27.21-55.46a8,8,0,0,0,11.29-.7,40,40,0,0,0,0-52.88,8,8,0,1,0-12,10.57,24,24,0,0,1,0,31.72A8,8,0,0,0,186.71,155.16Zm40.92-80.49a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66ZM153,119.87a4,4,0,0,0,7-2.7V32.25a8.27,8.27,0,0,0-2.88-6.4,8,8,0,0,0-10-.16L103.83,59.33a4,4,0,0,0-.5,5.85ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Z"/></symbol><symbol id="i-play" viewBox="0 0 256 256"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></symbol><symbol id="i-pause" viewBox="0 0 256 256"><path d="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z"/></symbol><symbol id="i-heart" viewBox="0 0 256 256"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"/></symbol><symbol id="i-caret-down" viewBox="0 0 256 256"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></symbol><symbol id="i-check" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></symbol><symbol id="i-x" viewBox="0 0 256 256"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></symbol></svg>
+<canvas id="pulse" aria-hidden="true"></canvas>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="BetterZone, back to top"><svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="230" fill="#141518"/><path d="M252 560V482A260 260 0 0 1 772 482V560" fill="none" stroke="#f5f5f7" stroke-width="52"/><rect x="196" y="520" width="112" height="256" rx="56" fill="#0a84ff"/><rect x="369" y="566" width="112" height="164" rx="56" fill="#30d158"/><rect x="543" y="536" width="112" height="224" rx="56" fill="#ff9f0a"/><rect x="716" y="520" width="112" height="256" rx="56" fill="#ff453a"/></svg>BetterZone</a>
+  <nav aria-label="Page">
+    <a href="#hear">Hear it</a>
+    <a href="#features">Features</a>
+    <a href="#trial">Trial</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <a class="round" href="https://github.com/ketan-16/fba-betterzone" aria-label="BetterZone on GitHub"><svg class="i " aria-hidden="true"><use href="#i-github-logo"/></svg></a>
+  <a class="btn small" href="#download">Download</a>
+</header>
+
+<main id="main">
+<section class="hero" id="top" data-bpm="152">
+  <div class="hero-copy">
+    <h1><span class="line"><span>Hear your heart</span></span> <span class="line"><span>rate <em id="hero-zone">zone.</em></span></span></h1>
+    <p>BetterZone speaks zone changes from your Fitbit Air into your headphones, right over your music.</p>
+    <div class="cta">
+      <a class="btn" href="#download" data-magnet><svg class="i " aria-hidden="true"><use href="#i-download-simple"/></svg>Download</a>
+      <a class="btn ghost" href="app/">Try it now</a>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="phone" id="hero-phone">
+      <div class="screen">
+        <picture class="shot on" data-zone="3"><source media="(prefers-color-scheme: dark)" srcset="img/android-zone3-dark.webp"><img src="img/android-zone3-light.webp" width="600" height="1333" alt="BetterZone on Android showing 152 beats per minute in zone 3" fetchpriority="high"></picture>
+        <picture class="shot" data-zone="4"><source media="(prefers-color-scheme: dark)" srcset="img/android-zone4-dark.webp"><img src="img/android-zone4-light.webp" width="600" height="1333" alt="" loading="lazy" decoding="async"></picture>
+        <picture class="shot" data-zone="2"><source media="(prefers-color-scheme: dark)" srcset="img/android-zone2-dark.webp"><img src="img/android-zone2-light.webp" width="600" height="1333" alt="" loading="lazy" decoding="async"></picture>
+        <i class="sheen"></i>
+      </div>
+    </div>
+    <div class="bubble" id="bubble" aria-hidden="true"><span class="wave"><b></b><b></b><b></b><b></b><b></b></span><span id="bubble-text">Zone 3</span></div>
+  </div>
+</section>
+
+<section class="statement">
+  <i class="mark" data-bpm="104"></i><i class="mark" data-bpm="126"></i><i class="mark" data-bpm="148"></i><i class="mark" data-bpm="172"></i>
+  <div class="pin"><h2><span class="s1"><span class="w">Your</span> <span class="w">Fitbit</span> <span class="w">Air</span> <span class="w">has</span> <span class="w">no</span> <span class="w">screen.</span></span> <span class="s2"><span class="w">Now</span> <span class="w">it</span> <span class="w">has</span> <span class="w">a</span> <span class="w">voice.</span></span></h2></div>
+</section>
+
+<section class="demo" id="hear" data-bpm="demo">
+  <h2>Hear it for yourself</h2>
+  <p class="lead">Press play, then drag the heart rate. Hold a new zone and the music dips while BetterZone speaks.</p>
+  <div class="panel" id="demo" data-zone="1">
+    <canvas id="chart" aria-hidden="true"></canvas>
+    <div class="read">
+      <output id="bpm" for="rate">104</output>
+      <span class="unit"><svg class="i" id="beat" aria-hidden="true"><use href="#i-heart"/></svg>BPM</span>
+    </div>
+    <div class="row">
+      <div><p class="zone-name" id="zone-name">Zone 1, Light</p><p class="said" id="said" aria-live="polite">The demo speaks after 2 seconds. In the app you choose 3, 5 or 10.</p></div>
+      <button class="btn" id="play" type="button"><svg class="i play" aria-hidden="true"><use href="#i-play"/></svg><svg class="i pause" aria-hidden="true"><use href="#i-pause"/></svg><span id="play-text">Play</span></button>
+    </div>
+    <div class="slide">
+      <input id="rate" type="range" min="90" max="184" value="104" aria-label="Heart rate" aria-valuetext="104 beats per minute, zone 1">
+      <div class="ticks" aria-hidden="true"><span>Light</span><span>Moderate</span><span>Vigorous</span><span>Peak</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="split" data-bpm="132">
+  <h2>Google Health keeps recording. BetterZone only listens.</h2>
+  <p class="lead">Your band shares its heart rate with both. BetterZone never logs an extra workout and never writes to Google Health.</p>
+  <div class="flow" id="flow">
+    <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+      <path id="p1" d="M100 150C420 150 420 62 800 62"/><path id="p2" d="M100 150C420 150 420 238 800 238"/>
+      <path class="run" d="M100 150C420 150 420 62 800 62" pathLength="100"/><path class="run two" d="M100 150C420 150 420 238 800 238" pathLength="100"/>
+    </svg>
+    <svg class="tall" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M500 60C500 170 240 110 240 220"/><path d="M500 60C500 170 760 110 760 220"/>
+      <path class="run" d="M500 60C500 170 240 110 240 220" pathLength="100"/><path class="run two" d="M500 60C500 170 760 110 760 220" pathLength="100"/>
+    </svg>
+    <div class="node from"><strong>Fitbit Air</strong><span>shares your heart rate</span></div>
+    <div class="node to a"><strong>Google Health</strong><span>records the workout</span></div>
+    <div class="node to b"><strong>BetterZone</strong><span>speaks the zone</span></div>
+  </div>
+</section>
+
+<section class="features" id="features" data-bpm="146">
+  <h2>Small app. Loud and clear.</h2>
+  <div class="bento" id="bento">
+    <article class="cell light-af">
+      <p class="big"><span id="kb">142</span><small>KB</small></p>
+      <h3>Lightweight as fuck</h3>
+      <p>That's the whole Android app. The iPhone app is under 500 KB. No libraries, no account.</p>
+    </article>
+    <article class="cell lock">
+      <div class="copy"><h3>On your Lock Screen</h3><p>Heart rate and zone at a glance, on Android and iPhone.</p></div>
+      <div class="locks">
+        <div class="phone"><div class="screen"><picture><source media="(prefers-color-scheme: dark)" srcset="img/android-lock-dark.webp"><img src="img/android-lock-light.webp" width="600" height="800" alt="Android Lock Screen showing 149 beats per minute in zone 3" loading="lazy" decoding="async"></picture></div></div>
+        <div class="phone ios"><div class="screen"><picture><source media="(prefers-color-scheme: dark)" srcset="img/ios-lock-dark.webp"><img src="img/ios-lock-light.webp" width="600" height="808" alt="iPhone Lock Screen showing heart rate in zone 3" loading="lazy" decoding="async"></picture></div></div>
+      </div>
+    </article>
+    <article class="cell steady">
+      <h3>It knows when to shut up</h3>
+      <p>Bouncing around a limit stays silent. Jump from zone 1 to zone 3 and you only hear “Zone 3”.</p>
+      <svg class="bounce" viewBox="0 0 400 120" aria-hidden="true"><path class="limit" d="M0 60H400"/><path class="hr" pathLength="100" d="M0 96C30 92 44 70 66 56S96 44 112 60S140 78 158 62S188 42 206 58S236 74 252 58S280 24 320 20S370 18 400 16"/></svg>
+    </article>
+    <article class="cell stats">
+      <div class="copy"><h3>Every minute counted</h3><p>Time in each zone, minimum, maximum and average.</p></div>
+      <div class="phone"><div class="screen"><picture><source media="(prefers-color-scheme: dark)" srcset="img/android-stats-dark.webp"><img src="img/android-stats-light.webp" width="600" height="1333" alt="BetterZone showing time spent in each heart rate zone" loading="lazy" decoding="async"></picture></div></div>
+    </article>
+    <article class="cell private">
+      <h3>It stays on your phone</h3>
+      <p>No analytics and no network code. The Android app doesn't even ask for internet access.</p>
+    </article>
+  </div>
+</section>
+
+<section class="trial" id="trial" data-bpm="124">
+  <div>
+    <h2>Try it before you install it</h2>
+    <p class="lead">The web app is a quick trial, not the full experience. Your browser may stop it when you lock your phone. For real workouts, get the app.</p>
+    <a class="btn" href="app/">Try it now</a>
+  </div>
+  <div class="compare">
+    <table>
+      <thead><tr><td></td><th scope="col">Trial</th><th scope="col">App</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Spoken zone changes</th><td><i class="yes" role="img" aria-label="Yes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i></td><td><i class="yes" role="img" aria-label="Yes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i></td></tr>
+        <tr><th scope="row">Charts and time in zones</th><td><i class="yes" role="img" aria-label="Yes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i></td><td><i class="yes" role="img" aria-label="Yes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i></td></tr>
+        <tr><th scope="row">Live heart rate<small>The trial needs Chrome or Edge, and not on iPhone</small></th><td><i class="yes" role="img" aria-label="Yes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i></td><td><i class="yes" role="img" aria-label="Yes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i></td></tr>
+        <tr><th scope="row">Works with the screen locked</th><td><i class="no" role="img" aria-label="No"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></i></td><td><i class="yes" role="img" aria-label="Yes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i></td></tr>
+        <tr><th scope="row">Heart rate on the Lock Screen</th><td><i class="no" role="img" aria-label="No"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></i></td><td><i class="yes" role="img" aria-label="Yes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i></td></tr>
+        <tr><th scope="row">Stays quiet without headphones</th><td><i class="no" role="img" aria-label="No"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></i></td><td><i class="yes" role="img" aria-label="Yes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="get" id="download" data-bpm="104">
+  <h2>Get BetterZone</h2>
+  <p class="lead">Free, with the source on GitHub. You need a Fitbit Air that shares its heart rate.</p>
+  <div class="stores">
+    <article class="store android">
+      <h3><svg class="i " aria-hidden="true"><use href="#i-android-logo"/></svg>Android</h3>
+      <p>Android 11 or later. Tested with a real Fitbit Air on a Samsung Galaxy.</p>
+      <ol><li>Download the APK on your phone.</li><li>Open it, and allow your browser to install apps if Android asks.</li></ol>
+      <a class="btn" href="https://github.com/ketan-16/fba-betterzone/releases/latest/download/BetterZone.apk"><svg class="i " aria-hidden="true"><use href="#i-download-simple"/></svg>APK</a>
+    </article>
+    <article class="store ios">
+      <h3><svg class="i " aria-hidden="true"><use href="#i-apple-logo"/></svg>iPhone</h3>
+      <p>iOS 17 or later. Not yet confirmed with a real Fitbit Air.</p>
+      <ol><li>Download the IPA on your computer.</li><li>Install it with <a href="https://github.com/claration/impactor">Impactor</a>. It isn't on the App Store.</li></ol>
+      <a class="btn" href="https://github.com/ketan-16/fba-betterzone/releases/latest/download/BetterZone.ipa"><svg class="i " aria-hidden="true"><use href="#i-download-simple"/></svg>IPA</a>
+    </article>
+  </div>
+</section>
+
+<section class="faq" id="questions" data-bpm="98">
+  <h2>Questions</h2>
+  <div class="qs">
+    <details name="q"><summary>Will it mess up my Google Health workout?<svg class="i " aria-hidden="true"><use href="#i-caret-down"/></svg></summary><p>It shouldn't. BetterZone only reads the heart rate your band shares, and never writes anything back. Check that your first saved workout has no gaps, because this hasn't been confirmed on a full workout yet.</p></details>
+    <details name="q"><summary>How do I connect my band?<svg class="i " aria-hidden="true"><use href="#i-caret-down"/></svg></summary><p>In Google Health, open Connections, then Fitbit Air, and turn on Share heart rate. Then tap Connect Fitbit in BetterZone and pick your band.</p></details>
+    <details name="q"><summary>Does it work with other heart rate monitors?<svg class="i " aria-hidden="true"><use href="#i-caret-down"/></svg></summary><p>It should work with any monitor that uses the standard Bluetooth heart rate service, such as most chest straps. None have been tested.</p></details>
+    <details name="q"><summary>What if I take the band off?<svg class="i " aria-hidden="true"><use href="#i-caret-down"/></svg></summary><p>A Fitbit Air keeps repeating its last heart rate. BetterZone notices after about 30 seconds and says “Heart rate signal lost”.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a class="brand" href="#top" aria-label="Back to top"><svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="230" fill="#141518"/><path d="M252 560V482A260 260 0 0 1 772 482V560" fill="none" stroke="#f5f5f7" stroke-width="52"/><rect x="196" y="520" width="112" height="256" rx="56" fill="#0a84ff"/><rect x="369" y="566" width="112" height="164" rx="56" fill="#30d158"/><rect x="543" y="536" width="112" height="224" rx="56" fill="#ff9f0a"/><rect x="716" y="520" width="112" height="256" rx="56" fill="#ff453a"/></svg>BetterZone</a>
+  <p>The iPhone app is built on <a href="https://github.com/RezeGH/Pouls">Pouls</a> by Youcef Afane. Source-available under <a href="https://github.com/ketan-16/fba-betterzone/blob/main/LICENSE">MITNC</a>. Not a medical device, and not affiliated with Google, Fitbit or Apple.</p>
+  <a href="https://github.com/ketan-16/fba-betterzone">GitHub</a>
+</footer>
+</body>
+</html>
