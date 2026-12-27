@@ -6,6 +6,8 @@ Bug reports and small, focused pull requests are welcome.
 
 - `Tests/run.sh` checks the zone logic. It only needs the Swift compiler.
 - `Tests/simulator.sh` plays a simulated workout in the iPhone Simulator and compares what was spoken. It needs Xcode.
+- `Tests/live.sh` checks on screen that the heart rate appears in the Dynamic Island and on the Lock Screen. It needs
+  Xcode, and waits up to 10 minutes for the Simulator to calm down first.
 - `Scripts/package.sh` builds the unsigned IPAs. It needs Xcode.
 - `Scripts/screenshots.sh` takes the raw README screenshots. It needs Xcode.
 
