@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Lock Screen card, for Android 15 and older. Newer versions show a Live Update instead. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:gravity="center_vertical" android:orientation="horizontal">
 
@@ -9,7 +9,7 @@
 
     <TextView android:id="@+id/bpm" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_marginStart="6dp" android:fontFamily="sans-serif-medium" android:includeFontPadding="false"
-        android:maxLines="1" android:textFontWeight="800" android:textSize="36dp" />
+        android:maxLines="1" android:textFontWeight="800" android:textSize="36dp" tools:ignore="SpUsage" />
 
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="16dp"
         android:layout_weight="1" android:gravity="end" android:orientation="vertical">
