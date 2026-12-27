@@ -11,8 +11,9 @@ from phone import APP, adb, find, shell, snap, tap, wait_log  # noqa: E402
 
 adb("install", "-r", sys.argv[1])
 api = int(shell("getprop ro.build.version.sdk"))
-for permission in ["BLUETOOTH_CONNECT", "BLUETOOTH_SCAN"] * (api >= 31) + ["POST_NOTIFICATIONS"] * (api >= 33):
-    shell(f"pm grant {APP} android.permission.{permission}")
+permissions = ["BLUETOOTH_CONNECT", "BLUETOOTH_SCAN"] if api >= 31 else ["ACCESS_FINE_LOCATION"]
+if api >= 33:
+    permissions.append("POST_NOTIFICATIONS")
 shell("cmd bluetooth_manager enable", check=False)
 shell("svc power stayon true")
 
@@ -37,7 +38,7 @@ def start(name, extras="", wait="SCREEN READY"):
 for look, night in (("dark", "yes"), ("light", "no")):
     shell(f"am force-stop {APP}")
     shell(f"pm clear {APP}")
-    for permission in ["BLUETOOTH_CONNECT", "BLUETOOTH_SCAN"] * (api >= 31) + ["POST_NOTIFICATIONS"] * (api >= 33):
+    for permission in permissions:
         shell(f"pm grant {APP} android.permission.{permission}")
     shell(f"cmd uimode night {night}")
     clean_status_bar()
