@@ -43,5 +43,12 @@ for i in 0...5 { _ = tracker.reading(120, limits: limits, at: t0.addingTimeInter
 tracker.reset()
 check("reset forgets the zone", tracker.current, nil)
 
+check("reads an ordinary heart rate", parseHeartRate(Data([0x00, 142])), 142)
+check("reads the two byte format", parseHeartRate(Data([0x01, 0x2C, 0x01])), 300)
+check("ignores the number when the band is off", parseHeartRate(Data([0x14, 75, 1, 2])), 0)
+check("reads the number when the band is on", parseHeartRate(Data([0x06, 75])), 75)
+check("reads the number when the band can't tell", parseHeartRate(Data([0x00, 75])), 75)
+check("rejects short data", parseHeartRate(Data([0x00])), nil)
+
 print(failures == 0 ? "All checks passed" : "\(failures) failed")
 exit(failures == 0 ? 0 : 1)

@@ -378,15 +378,6 @@ final class HeartRateManager: NSObject, ObservableObject {
         dayBucket = nil
         saveHistory()
     }
-
-    /// Decodes a reading as defined by the Bluetooth heart rate standard.
-    private func parse(_ data: Data) -> Int? {
-        let bytes = [UInt8](data)
-        guard bytes.count >= 2 else { return nil }
-        if bytes[0] & 0x01 == 0 { return Int(bytes[1]) }
-        guard bytes.count >= 3 else { return nil }
-        return Int(bytes[1]) | (Int(bytes[2]) << 8)
-    }
 }
 
 // MARK: - CBCentralManagerDelegate
@@ -475,7 +466,7 @@ extension HeartRateManager: CBPeripheralDelegate {
                     error: Error?) {
         guard characteristic.uuid == hrMeasurement,
               let data = characteristic.value,
-              let value = parse(data),
+              let value = parseHeartRate(data),
               value > 0 else { return }
         record(value)
     }

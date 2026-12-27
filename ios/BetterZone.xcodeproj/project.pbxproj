@@ -18,6 +18,7 @@
 		C62F7153B6E483E56DA36C7E /* BetterZoneWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 342F57FFFFD1FDDD451B8AA4 /* BetterZoneWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B20000000000000000000011 /* ZoneLimits.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* ZoneLimits.swift */; };
 		B20000000000000000000021 /* ZoneTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* ZoneTracker.swift */; };
+		B20000000000000000000051 /* HeartRateMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000005 /* HeartRateMessage.swift */; };
 		B20000000000000000000031 /* VoiceCoach.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* VoiceCoach.swift */; };
 		B20000000000000000000041 /* ZoneLimitsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* ZoneLimitsEditor.swift */; };
 /* End PBXBuildFile section */
@@ -60,6 +61,7 @@
 		342F57FFFFD1FDDD451B8AA4 /* BetterZoneWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BetterZoneWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		B20000000000000000000001 /* ZoneLimits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneLimits.swift; sourceTree = "<group>"; };
 		B20000000000000000000002 /* ZoneTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneTracker.swift; sourceTree = "<group>"; };
+		B20000000000000000000005 /* HeartRateMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeartRateMessage.swift; sourceTree = "<group>"; };
 		B20000000000000000000003 /* VoiceCoach.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCoach.swift; sourceTree = "<group>"; };
 		B20000000000000000000004 /* ZoneLimitsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneLimitsEditor.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -98,6 +100,7 @@
 				B20000000000000000000004 /* ZoneLimitsEditor.swift */,
 				B20000000000000000000003 /* VoiceCoach.swift */,
 				B20000000000000000000002 /* ZoneTracker.swift */,
+				B20000000000000000000005 /* HeartRateMessage.swift */,
 				455542DF070373A223AA7DBB /* BetterZoneApp.swift */,
 				658762DD163F4EDCF1FAB236 /* ContentView.swift */,
 				392A099991A01E27E2E9E006 /* HeartRateManager.swift */,
@@ -237,6 +240,7 @@
 				B20000000000000000000041 /* ZoneLimitsEditor.swift in Sources */,
 				B20000000000000000000031 /* VoiceCoach.swift in Sources */,
 				B20000000000000000000021 /* ZoneTracker.swift in Sources */,
+				B20000000000000000000051 /* HeartRateMessage.swift in Sources */,
 				B20000000000000000000011 /* ZoneLimits.swift in Sources */,
 				3BA8D066E82991FCBE69F5C3 /* BetterZoneApp.swift in Sources */,
 				8C63DE35DA3D4D516AB5BEB8 /* ContentView.swift in Sources */,

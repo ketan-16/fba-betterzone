@@ -1,7 +1,7 @@
 """A pretend Fitbit Air for the Android emulator, over real Bluetooth messages (needs: pip install "bumble[android]").
 
 It plays a short workout once a phone subscribes to its heart rate:
-climbs through all four zones, goes quiet, comes back, walks out of range, and comes back again.
+climbs through all four zones, comes off the wrist, comes back, walks out of range, and comes back again.
 """
 import asyncio
 import sys
@@ -23,7 +23,8 @@ async def main():
         config = DeviceConfiguration(name="Fitbit Air", address=Address("F0:F1:F2:F3:F4:F5"))
         band = Device.from_config_with_hci(config, link.source, link.sink)
         service = HeartRateService(
-            read_heart_rate_measurement=lambda _: HeartRateService.HeartRateMeasurement(heart_rate=bpm),
+            read_heart_rate_measurement=lambda _: HeartRateService.HeartRateMeasurement(
+                heart_rate=bpm, sensor_contact_detected=worn),
             body_sensor_location=HeartRateService.BodySensorLocation.WRIST,
         )
         measurement = service.heart_rate_measurement_characteristic
@@ -48,23 +49,22 @@ async def main():
             say("connected")
             connection.on("disconnection", lambda _: (say("disconnected"), listening.clear()))
 
-        async def beat(value, seconds):
-            nonlocal bpm
-            bpm = value
-            say(f"{value} bpm")
+        async def beat(value, seconds, on_wrist=True):
+            nonlocal bpm, worn
+            bpm, worn = value, on_wrist
+            say(f"{value} bpm" if worn else f"off the wrist, repeating {value} bpm")
             for _ in range(seconds):
                 await band.notify_subscribers(measurement)
                 await asyncio.sleep(1)
 
-        bpm = 100
+        bpm, worn = 100, True
         await band.power_on()
         await band.start_advertising(auto_restart=False)
         say("waiting")
         await listening.wait()
         for value in (100, 120, 140, 160):
             await beat(value, 8)
-        say("silent")
-        await asyncio.sleep(15)
+        await beat(160, 15, on_wrist=False)   # A real Fitbit Air repeats its last number.
         await beat(120, 8)
         say("out of range")
         await phone.disconnect()

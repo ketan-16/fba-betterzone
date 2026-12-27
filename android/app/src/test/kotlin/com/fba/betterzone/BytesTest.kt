@@ -14,6 +14,12 @@ class BytesTest {
     @Test fun readsAnOrdinaryHeartRate() = assertEquals(142, parseHeartRate(bytes(0x00, 142)))
     @Test fun readsAboveTheSignedByteRange() = assertEquals(200, parseHeartRate(bytes(0x16, 200, 1, 2)))
     @Test fun readsTheTwoByteFormat() = assertEquals(300, parseHeartRate(bytes(0x01, 0x2C, 0x01)))
+    @Test fun ignoresTheNumberWhenTheBandIsOff() {
+        assertEquals(0, parseHeartRate(bytes(0x04, 75)))
+        assertEquals(0, parseHeartRate(bytes(0x14, 75, 1, 2)))
+        assertEquals(75, parseHeartRate(bytes(0x06, 75)))   // On the wrist
+        assertEquals(75, parseHeartRate(bytes(0x02, 75)))   // Can't tell
+    }
     @Test fun rejectsShortData() {
         assertNull(parseHeartRate(bytes()))
         assertNull(parseHeartRate(bytes(0x00)))

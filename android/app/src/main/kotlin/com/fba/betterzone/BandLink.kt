@@ -28,10 +28,17 @@ import android.os.ParcelUuid
 import android.util.Log
 import java.util.UUID
 
-/** Decodes a reading as defined by the Bluetooth heart rate standard. */
+private const val CONTACT_FLAGS = 0b110
+private const val NO_CONTACT = 0b100   // The band can tell, and it doesn't feel skin.
+
+/**
+ * Decodes a reading as defined by the Bluetooth heart rate standard. 0 means the band is off the wrist: a Fitbit then
+ * keeps repeating its last heart rate, and only the skin contact flags tell.
+ */
 fun parseHeartRate(data: ByteArray): Int? {
     fun byte(at: Int) = data[at].toInt() and 0xFF
     if (data.size < 2) return null
+    if (byte(0) and CONTACT_FLAGS == NO_CONTACT) return 0
     if (byte(0) and 1 == 0) return byte(1)
     return if (data.size < 3) null else byte(1) or (byte(2) shl 8)
 }
@@ -63,6 +70,8 @@ class BandLink(private val context: Context, private val events: Events) {
     private var gatt: BluetoothGatt? = null
     private var connected = false
     private var scanning = false
+    /** The first byte of the latest message, for the log. */
+    private var flags: Byte? = null
 
     val sensors = ArrayList<Sensor>()
     val isWaiting: Boolean get() = wanted != null
@@ -214,6 +223,10 @@ class BandLink(private val context: Context, private val events: Events) {
             if (band !== gatt || from.uuid != MEASUREMENT) return
             val bpm = parseHeartRate(value) ?: return
             nudgeIn(NEXT_NUDGE)
+            if (value[0] != flags) {   // Never log the heart rate itself.
+                flags = value[0]
+                Log.i(TAG, "BAND flags ${value[0].toString(2)}, ${value.size} bytes")
+            }
             if (bpm > 0) events.reading(bpm)   // 0 means the band is off the wrist.
         }
 

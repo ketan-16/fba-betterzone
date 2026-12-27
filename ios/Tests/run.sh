@@ -3,5 +3,5 @@
 set -e
 cd "$(dirname "$0")/.."
 out="$(mktemp -d)/tests"
-swiftc Shared/ZoneLimits.swift BetterZone/ZoneTracker.swift Tests/main.swift -o "$out"
+swiftc Shared/ZoneLimits.swift BetterZone/ZoneTracker.swift BetterZone/HeartRateMessage.swift Tests/main.swift -o "$out"
 "$out"
