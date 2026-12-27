@@ -34,22 +34,6 @@ jobs:
             android/app/build/outputs/apk/*/*.apk
             android/app/build/reports/lint-results-release.txt
 
-  signed:   # Temporary, for trying the release build on a phone.
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with: {distribution: temurin, java-version: 21}
-      - uses: gradle/actions/setup-gradle@v6
-      - run: Scripts/package.sh
-        env:
-          VERSION: 0.2.0
-          KEYSTORE_FILE: ${{ secrets.ANDROID_KEYSTORE }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      - uses: actions/upload-artifact@v7
-        with: {name: signed, path: android/dist, if-no-files-found: error}
-
   # The release app on an emulator, with a pretend band on its Bluetooth. See android/Tests/workout.py.
   workout:
     needs: build

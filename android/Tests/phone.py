@@ -79,6 +79,12 @@ def find(pattern, seconds=20):
         for item in seen:
             if re.search(pattern, item[0]):
                 return item
+        if any(s[0].endswith("isn't responding") and "BetterZone" not in s[0] for s in seen):
+            # Another app froze on a slow emulator, and Android's message about it covers BetterZone.
+            for text, x, y, _ in seen:
+                if text == "Close app":
+                    print("Closed:", [s[0] for s in seen][0])
+                    shell(f"input tap {x} {y}")
         if time.time() > end:
             snap("not-found")
             raise AssertionError(f"'{pattern}' is not on the screen. It shows: {[s[0] for s in seen]}")
