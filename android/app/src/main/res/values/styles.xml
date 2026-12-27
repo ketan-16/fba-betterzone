@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">BetterZone</string>
+
+    <!-- The only parts that differ in dark mode are in values-night. -->
+    <style name="Base" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="App" parent="Base">
+        <item name="android:colorAccent">@color/text</item>
+        <item name="android:windowBackground">@color/screen</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:textCursorDrawable">@null</item>
+    </style>
+
+    <!-- A screen that slides up over the one before it. -->
+    <style name="Sheet" parent="App">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.35</item>
+        <item name="android:windowAnimationStyle">@style/SheetAnimation</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+    <style name="SheetAnimation" parent="android:Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/sheet_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/stay</item>
+        <item name="android:activityCloseEnterAnimation">@anim/stay</item>
+        <item name="android:activityCloseExitAnimation">@anim/sheet_out</item>
+    </style>
+</resources>

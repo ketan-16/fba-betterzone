@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Black and white, following the phone's appearance. Only the four zones have a color.
+     The values are the ones iOS uses, so both apps look alike. -->
+<resources>
+    <color name="screen">#F2F2F7</color>
+    <color name="card">#FFFFFF</color>
+    <color name="sheet">#F2F2F7</color>
+    <color name="sheet_card">#FFFFFF</color>
+    <color name="floating">#FBFBFF</color>
+    <color name="floating_edge">#0F000000</color>
+    <color name="bar">#F0F2F2F7</color>
+    <color name="raised">#E5E5EA</color>
+    <color name="text">#000000</color>
+    <color name="text_inverse">#FFFFFF</color>
+    <color name="text_secondary">#8A8A8E</color>
+    <color name="line">#1F3C3C43</color>
+    <color name="grid">#17000000</color>
+    <color name="press">#1F000000</color>
+    <!-- Gray in dark mode, so the white knob stays visible. -->
+    <color name="switch_on">#000000</color>
+    <color name="switch_off">#E4E4E6</color>
+    <color name="zone1">#0088FF</color>
+    <color name="zone2">#34C759</color>
+    <color name="zone3">#FF8D28</color>
+    <color name="zone4">#FF383C</color>
+</resources>

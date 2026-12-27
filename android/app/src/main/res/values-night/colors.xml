@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="screen">#000000</color>
+    <color name="card">#1C1C1E</color>
+    <color name="sheet">#1C1C1E</color>
+    <color name="sheet_card">#2C2C2E</color>
+    <color name="floating">#191919</color>
+    <color name="floating_edge">#1FFFFFFF</color>
+    <color name="bar">#F01A1A1C</color>
+    <color name="raised">#2C2C2E</color>
+    <color name="text">#FFFFFF</color>
+    <color name="text_inverse">#000000</color>
+    <color name="text_secondary">#98989F</color>
+    <color name="line">#3D8E8E93</color>
+    <color name="grid">#1AFFFFFF</color>
+    <color name="press">#29FFFFFF</color>
+    <color name="switch_on">#808080</color>
+    <color name="switch_off">#39393D</color>
+    <color name="zone1">#0091FF</color>
+    <color name="zone2">#30D158</color>
+    <color name="zone3">#FF9230</color>
+    <color name="zone4">#FF4245</color>
+</resources>
