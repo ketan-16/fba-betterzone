@@ -16,4 +16,4 @@ plutil -replace NSSupportsLiveActivities -bool NO "$work/Payload/BetterZone.app/
 (cd "$work" && zip -qry one.ipa Payload)
 mv "$work/full.ipa" dist/BetterZone.ipa
 mv "$work/one.ipa" dist/BetterZone-1ID.ipa
-(cd dist && shasum -a 256 ./*.ipa | sed 's# \./# #' > SHA256SUMS.txt && cat SHA256SUMS.txt)
+ls -l dist

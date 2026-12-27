@@ -1,4 +1,4 @@
-name: Simulator check
+name: iOS Simulator check
 on:
   workflow_dispatch:
     inputs:
@@ -8,6 +8,9 @@ on:
         options: [macos-latest, macos-26]
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: ios
 jobs:
   check:
     strategy:
@@ -23,4 +26,4 @@ jobs:
         if: always()
         with:
           name: ${{ matrix.test }}-results
-          path: results
+          path: ios/results

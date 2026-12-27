@@ -23,6 +23,7 @@ jobs:
       - uses: actions/setup-java@v6
         with: {distribution: temurin, java-version: 21}
       - uses: gradle/actions/setup-gradle@v6
+        with: {cache-read-only: false}
       - name: Check the code and build the APK
         run: ./gradlew --console=plain --continue testDebugUnitTest lintRelease assembleRelease assembleDebug
       - run: ls -l app/build/outputs/apk/*/*.apk
@@ -47,7 +48,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with: {name: BetterZone-apk, path: apk}
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with: {python-version: '3.13'}
       - run: pip install -q "bumble[android]==0.0.236"
         working-directory: .
