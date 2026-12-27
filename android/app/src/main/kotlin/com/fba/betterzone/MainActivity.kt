@@ -331,7 +331,7 @@ class MainActivity : Activity() {
             State.Connected -> when {
                 bpm == null && now - hr.connectedAt > 10_000 -> "No heart rate yet: turn on heart rate sharing in Google Health"
                 bpm == null -> "Waiting for heart rate…"
-                stale -> "Signal lost, move the band closer"
+                stale -> "Signal lost. Is the band on and nearby?"
                 limits == null -> "Set your zones in Settings"
                 else -> limits.zone(bpm).let { "Zone $it · ${ZONE_NAMES[it - 1]} · ${limits.range(it)}" }
             }

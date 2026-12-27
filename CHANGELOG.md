@@ -10,7 +10,10 @@
 - Heart rate and zone on the Lock Screen, and in the status bar on Android 16 or later
 - No internet permission, so Android itself keeps it offline
 
-The iPhone app works the same as in 0.1.2.
+On both Android and iPhone:
+
+- BetterZone now notices when you take the band off. A Fitbit Air keeps repeating its last heart rate, so before this the
+  old number stayed on screen as if it were live.
 
 **Which file?**
 

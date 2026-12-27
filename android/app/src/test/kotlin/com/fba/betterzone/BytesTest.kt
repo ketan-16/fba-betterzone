@@ -20,6 +20,16 @@ class BytesTest {
         assertEquals(75, parseHeartRate(bytes(0x06, 75)))   // On the wrist
         assertEquals(75, parseHeartRate(bytes(0x02, 75)))   // Can't tell
     }
+    @Test fun noticesAFrozenBand() {
+        val check = FrozenCheck()
+        fun feed(bpm: Int, seconds: IntRange) = seconds.map { check.isFrozen(bpm, it * 1000L) }
+        assertEquals(List(30) { false }, feed(75, 0..29))      // A steady heart rate is fine for a while.
+        assertEquals(listOf(false), feed(76, 30..30))
+        assertEquals(List(30) { false } + true, feed(75, 31..61))
+        assertEquals(listOf(true), feed(75, 90..90))           // Still off after a dropped link
+        assertEquals(listOf(false), feed(80, 91..91))          // Back on the wrist
+        assertEquals(listOf(false), feed(80, 200..200))        // An ordinary gap starts over.
+    }
     @Test fun rejectsShortData() {
         assertNull(parseHeartRate(bytes()))
         assertNull(parseHeartRate(bytes(0x00)))

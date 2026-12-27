@@ -76,6 +76,7 @@ final class HeartRateManager: NSObject, ObservableObject {
     // MARK: Voice
     let voice = VoiceCoach()
     private var tracker = ZoneTracker()
+    private var frozen = FrozenCheck()
     private var signalLost = false
     private var signalCheck: DispatchWorkItem?
     private var backgroundTask = UIBackgroundTaskIdentifier.invalid
@@ -173,6 +174,7 @@ final class HeartRateManager: NSObject, ObservableObject {
         signalLost = false
         steadyZone = nil
         tracker.reset()
+        frozen = FrozenCheck()
         voice.stop()
     }
 
@@ -298,6 +300,13 @@ final class HeartRateManager: NSObject, ObservableObject {
 
     private func record(_ raw: Int) {
         let now = Date()
+        if frozen.isFrozen(raw, at: now) {
+            if !signalLost {
+                signalCheck?.cancel()
+                signalDropped()
+            }
+            return
+        }
         guard let value = filtered(raw, now: now) else { return }
 
         // More than 30 min without a heart rate: this is a new session.

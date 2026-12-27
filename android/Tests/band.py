@@ -23,8 +23,7 @@ async def main():
         config = DeviceConfiguration(name="Fitbit Air", address=Address("F0:F1:F2:F3:F4:F5"))
         band = Device.from_config_with_hci(config, link.source, link.sink)
         service = HeartRateService(
-            read_heart_rate_measurement=lambda _: HeartRateService.HeartRateMeasurement(
-                heart_rate=bpm, sensor_contact_detected=worn),
+            read_heart_rate_measurement=lambda _: HeartRateService.HeartRateMeasurement(heart_rate=bpm),
             body_sensor_location=HeartRateService.BodySensorLocation.WRIST,
         )
         measurement = service.heart_rate_measurement_characteristic
@@ -49,22 +48,22 @@ async def main():
             say("connected")
             connection.on("disconnection", lambda _: (say("disconnected"), listening.clear()))
 
-        async def beat(value, seconds, on_wrist=True):
-            nonlocal bpm, worn
-            bpm, worn = value, on_wrist
+        async def beat(value, seconds, worn=True):
+            nonlocal bpm
             say(f"{value} bpm" if worn else f"off the wrist, repeating {value} bpm")
-            for _ in range(seconds):
+            for second in range(seconds):
+                bpm = value + second % 2 if worn else value   # A real heart rate never holds still.
                 await band.notify_subscribers(measurement)
                 await asyncio.sleep(1)
 
-        bpm, worn = 100, True
+        bpm = 100
         await band.power_on()
         await band.start_advertising(auto_restart=False)
         say("waiting")
         await listening.wait()
         for value in (100, 120, 140, 160):
             await beat(value, 8)
-        await beat(160, 15, on_wrist=False)   # A real Fitbit Air repeats its last number.
+        await beat(161, 40, worn=False)   # A real Fitbit Air repeats its last number, without saying it is off.
         await beat(120, 8)
         say("out of range")
         await phone.disconnect()
@@ -74,6 +73,7 @@ async def main():
         await beat(140, 10)
         say("WORKOUT DONE")
         while True:   # Stays around, so disconnecting in the app can be checked too.
+            bpm = 281 - bpm   # 140 and 141 in turns
             if listening.is_set():
                 await band.notify_subscribers(measurement)
             await asyncio.sleep(1)

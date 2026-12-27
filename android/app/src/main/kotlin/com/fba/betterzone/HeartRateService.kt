@@ -88,7 +88,7 @@ class HeartRateService : Service() {
         return when {
             !Settings.lockScreen -> Content(null, 0, "Listening for zone changes", null, open = false)
             hr.state == HeartRate.State.BluetoothOff -> Content(null, 0, "Bluetooth is off", null, open = true)
-            hr.signalLost -> Content(bpm, 0, "Signal lost", "Move the band closer to your phone", open = true)
+            hr.signalLost -> Content(bpm, 0, "Signal lost", "Is the band on and nearby?", open = true)
             hr.state != HeartRate.State.Connected -> Content(null, 0, "Connecting…", null, open = true)
             bpm == null -> Content(null, 0, "Waiting for heart rate", null, open = true)
             hr.zone == 0 -> Content(bpm, 0, "Set your zones in BetterZone", null, open = true)

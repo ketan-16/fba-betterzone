@@ -142,7 +142,7 @@ struct ContentView: View {
         case .idle, .scanning: return "Connect your Fitbit to start"
         case .connecting: return "Connecting…"
         case .connected:
-            if stale && hr.lastUpdate != nil && hr.bpm != nil { return "Signal lost, move the band closer" }
+            if stale && hr.lastUpdate != nil && hr.bpm != nil { return "Signal lost. Is the band on and nearby?" }
             guard let b = hr.bpm else {
                 if let since = hr.connectedAt, Date().timeIntervalSince(since) > 10 {
                     return "No heart rate yet: turn on heart rate sharing in Google Health"

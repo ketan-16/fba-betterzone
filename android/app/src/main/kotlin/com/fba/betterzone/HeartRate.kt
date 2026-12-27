@@ -88,6 +88,7 @@ object HeartRate : BandLink.Events {
     private lateinit var wakeLock: PowerManager.WakeLock
     private val main = Handler(Looper.getMainLooper())
     private val tracker = ZoneTracker()
+    private val frozen = FrozenCheck()
     /** True from the spoken "signal lost" until the next reading. */
     var signalLost = false
         private set
@@ -195,6 +196,7 @@ object HeartRate : BandLink.Events {
         signalLost = false
         steadyZone = null
         tracker.reset()
+        frozen.reset()
         voice.stop()
         settle()
         HeartRateService.stop()
@@ -270,6 +272,13 @@ object HeartRate : BandLink.Events {
     }
 
     fun record(raw: Int, now: Long) {
+        if (frozen.isFrozen(raw, now)) {
+            if (!signalLost) {
+                main.removeCallbacks(signalDropped)
+                signalDropped.run()
+            }
+            return
+        }
         val value = filtered(raw, now) ?: return
 
         // More than 30 minutes without a heart rate: this is a new session.
@@ -320,7 +329,7 @@ object HeartRate : BandLink.Events {
 
     // Lost signal
 
-    /** Restarted by every reading, so it only fires when readings stop. Keeps the phone awake until then. */
+    /** Restarted by every reading, so it only fires when readings stop or freeze. Keeps the phone awake until then. */
     private fun watchSignal(ms: Long) {
         main.removeCallbacks(signalDropped)
         main.postDelayed(signalDropped, ms)

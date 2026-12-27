@@ -32,8 +32,8 @@ private const val CONTACT_FLAGS = 0b110
 private const val NO_CONTACT = 0b100   // The band can tell, and it doesn't feel skin.
 
 /**
- * Decodes a reading as defined by the Bluetooth heart rate standard. 0 means the band is off the wrist: a Fitbit then
- * keeps repeating its last heart rate, and only the skin contact flags tell.
+ * Decodes a reading as defined by the Bluetooth heart rate standard. 0 means the band says it is off the wrist.
+ * Not every band does: see [FrozenCheck].
  */
 fun parseHeartRate(data: ByteArray): Int? {
     fun byte(at: Int) = data[at].toInt() and 0xFF

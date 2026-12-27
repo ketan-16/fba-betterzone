@@ -44,6 +44,7 @@ headphones instead: **"Zone 3"**, over your music, when your zone changes. For A
 | Your heart rate bounces around a limit | Nothing |
 | You climb straight from zone 1 to zone 3 | "Zone 3", without zone 2 on the way |
 | Readings stop for about 12 seconds | "Heart rate signal lost" |
+| You take the band off | "Heart rate signal lost", after about 30 seconds |
 | Readings return | "Heart rate is back" |
 
 Music dips while it speaks, then comes back up. The wait can be 3, 5 or 10 seconds.

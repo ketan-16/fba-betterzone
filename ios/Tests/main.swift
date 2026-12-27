@@ -50,5 +50,16 @@ check("reads the number when the band is on", parseHeartRate(Data([0x06, 75])), 
 check("reads the number when the band can't tell", parseHeartRate(Data([0x00, 75])), 75)
 check("rejects short data", parseHeartRate(Data([0x00])), nil)
 
+var frozen = FrozenCheck()
+func feed(_ bpm: Int, _ seconds: ClosedRange<Int>) -> [Bool] {
+    seconds.map { frozen.isFrozen(bpm, at: t0.addingTimeInterval(Double($0))) }
+}
+check("a steady heart rate is fine for a while", feed(75, 0...29).contains(true), false)
+check("a changed number starts over", feed(76, 30...30), [false])
+check("notices a frozen band after 30 seconds", feed(75, 31...61).firstIndex(of: true), 30)
+check("still off after a dropped link", feed(75, 90...90), [true])
+check("back on the wrist", feed(80, 91...91), [false])
+check("an ordinary gap starts over", feed(80, 200...200), [false])
+
 print(failures == 0 ? "All checks passed" : "\(failures) failed")
 exit(failures == 0 ? 0 : 1)
