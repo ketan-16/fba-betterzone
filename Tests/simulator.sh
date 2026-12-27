@@ -40,18 +40,3 @@ tr -d '\r' < results/log.txt | grep -E '^(VOICE|SIMULATION)' | tee results/spoke
 diff <(printf '%s\n' "VOICE zone1 -> clip" "VOICE zone2 -> clip" "VOICE zone3 -> clip" "VOICE zone4 -> clip" \
   "VOICE lost -> clip" "VOICE back -> clip" "VOICE zone2 -> clip" "SIMULATION DONE") results/spoken.txt
 echo "Every prompt was spoken in the right order"
-
-# Leave the app before the first reading. The Lock Screen display must already be up, and must
-# still receive the heart rate in the background.
-xcrun simctl launch --console-pty "$device" $app -demoBPM 126 -demoDelay 12 > results/live.txt 2>&1 &
-for _ in $(seq 60); do grep -q "LIVE started" results/live.txt && break; sleep 1; done
-xcrun simctl launch "$device" com.apple.Preferences > /dev/null
-for _ in $(seq 40); do grep -q "LIVE shows .*background" results/live.txt && break; sleep 1; done
-xcrun simctl io "$device" screenshot results/3-background.png
-xcrun simctl terminate "$device" $app || true
-echo "--- Lock Screen display"
-tr -d '\r' < results/live.txt | grep '^LIVE' | head -5
-grep -q "LIVE started (app open)" results/live.txt
-grep -q "LIVE shows .*(app background)" results/live.txt
-if grep -q "LIVE shows .*(app open)" results/live.txt; then echo "A reading arrived too early to prove anything"; exit 1; fi
-echo "The Lock Screen display works when you leave before the first reading"

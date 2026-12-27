@@ -9,14 +9,18 @@ on:
 permissions:
   contents: read
 jobs:
-  simulator:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [simulator, live]
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
-      - run: Tests/simulator.sh
+      - run: Tests/${{ matrix.test }}.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: simulator-results
+          name: ${{ matrix.test }}-results
           path: results

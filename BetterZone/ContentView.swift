@@ -490,7 +490,7 @@ struct PillButton: ButtonStyle {
                 .foregroundStyle(solid ? Color(.systemBackground) : isEnabled ? Color.primary : Color.secondary)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
-                .background(solid ? Color.primary : Color(.systemGray5), in: Capsule())
+                .background(Color(solid ? .label : .systemGray5), in: Capsule())   // Color.primary turns gray on the blurred bar
                 .contentShape(Capsule())
                 .opacity(configuration.isPressed ? 0.7 : 1)
         }
