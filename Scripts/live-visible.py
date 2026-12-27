@@ -21,5 +21,6 @@ for y in range(int(rows * top), int(rows * bottom)):
     line = start + (rows - 1 - y if height > 0 else y) * row
     for x in range(width):
         blue, green, red = data[line + x * step:line + x * step + 3]
-        orange += red > 200 and 100 < green < 190 and blue < 90
+        # Orange, bright or faded: the display fades while it shows "Signal lost".
+        orange += red > 110 and 0.4 * red < green < 0.75 * red and blue < 0.4 * red
 sys.exit(orange < needed)

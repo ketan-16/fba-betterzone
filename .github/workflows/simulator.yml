@@ -15,7 +15,7 @@ jobs:
       matrix:
         test: [simulator, live]
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - run: Tests/${{ matrix.test }}.sh

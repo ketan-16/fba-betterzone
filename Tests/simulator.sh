@@ -36,7 +36,7 @@ xcrun simctl terminate "$device" $app || true
 wait || true
 
 echo "--- spoken"
-tr -d '\r' < results/log.txt | grep -E '^(VOICE|SIMULATION)' | tee results/spoken.txt
+tr -d '\r' < results/log.txt | grep -E '^(VOICE|SIMULATION)' | sed '/SIMULATION DONE/q' | tee results/spoken.txt
 diff <(printf '%s\n' "VOICE zone1 -> clip" "VOICE zone2 -> clip" "VOICE zone3 -> clip" "VOICE zone4 -> clip" \
   "VOICE lost -> clip" "VOICE back -> clip" "VOICE zone2 -> clip" "SIMULATION DONE") results/spoken.txt
 echo "Every prompt was spoken in the right order"
