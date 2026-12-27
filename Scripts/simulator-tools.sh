@@ -55,5 +55,8 @@ wait_for_live() { # island or card, screenshot name, seconds to wait
   xcrun simctl spawn "$device" log show --last 4m --style compact --predicate \
     'process IN {"liveactivitiesd", "chronod", "SpringBoard", "BetterZoneWidget", "BetterZoneWidgetExtension"} AND eventMessage CONTAINS[c] "betterzone"' \
     > "$out/$2-system.log" 2>&1 || true
+  if xcrun simctl spawn "$device" log show --last 10m --predicate 'process == "chronod"' 2> /dev/null | grep -q 'Runtime timer for target.*expired'; then
+    echo "iOS gave up drawing it because this Mac is too busy. Run the check again."
+  fi
   return 1
 }

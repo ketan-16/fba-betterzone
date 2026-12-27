@@ -12,9 +12,9 @@ leave_app() { xcrun simctl launch "$device" com.apple.Preferences > /dev/null; }
 round() { # name, launch arguments
   name=$1; shift
   start_app "$name" "$@"; wait_for "LIVE started"; leave_app
-  wait_for_live island "$name-island" 90 || failed=1
+  wait_for_live island "$name-island" 240 || failed=1
   press '"l" using command down'
-  wait_for_live card "$name-lock" 30 || failed=1
+  wait_for_live card "$name-lock" 60 || failed=1
   unlock
 }
 round 1-first-use     -demoBPM 148 -demoDelay 12   # leaves before the first reading

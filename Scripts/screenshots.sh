@@ -21,8 +21,8 @@ for look in dark light; do
   start_app zone4 -demoBPM 168;                        wait_for "DEMO READY"; shot zone4
   start_app settings -demoBPM 126 -demoSettings YES;   wait_for "DEMO READY"; shot settings
   start_app live -demoBPM 148;                         wait_for "LIVE shows"
-  press '"h" using {command down, shift down}'; wait_for_live island home 90
-  press '"l" using command down'; wait_for_live card lock 30
+  press '"h" using {command down, shift down}'; wait_for_live island home 240
+  press '"l" using command down'; wait_for_live card lock 60
   unlock
 done
 xcrun simctl terminate "$device" $app 2> /dev/null || true

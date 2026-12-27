@@ -6,7 +6,8 @@ import sys
 import tempfile
 
 place, image = sys.argv[1:]
-top, bottom = {"island": (0.0, 0.08), "card": (0.45, 0.9)}[place]
+# Part of the screen to look at, and how much orange it needs. A card has about 800 orange pixels, an app icon about 45.
+top, bottom, needed = {"island": (0.0, 0.08, 30), "card": (0.45, 0.9, 400)}[place]
 with tempfile.TemporaryDirectory() as folder:
     bmp = os.path.join(folder, "small.bmp")
     subprocess.run(["sips", "-Z", "655", "-s", "format", "bmp", image, "--out", bmp], check=True, stdout=subprocess.DEVNULL)
@@ -21,4 +22,4 @@ for y in range(int(rows * top), int(rows * bottom)):
     for x in range(width):
         blue, green, red = data[line + x * step:line + x * step + 3]
         orange += red > 200 and 100 < green < 190 and blue < 90
-sys.exit(orange < 12)
+sys.exit(orange < needed)
